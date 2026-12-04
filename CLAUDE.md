@@ -104,8 +104,11 @@ Megjegyzések:
 - Betűk: `@fontsource-variable/*` csomagokból (a `next/font/google` ebben a Next
   verzióban nem fordul le).
 - A „szabadon költhető” a főoldalon: a hónap bevétele (rendszeresekkel) − eddigi kiadás
-  − még hátralévő rendszeres kiadás − félretett − még tervezett félretétel (a célok havi
-  terve).
+  − még hátralévő rendszeres kiadás − nettó félretett (félretétel − kivétel a hónapban)
+  − még tervezett félretétel (a célok havi terve). A havi összefoglaló értesítés (SQL) még
+  bruttó félretételt mond – ha hozzányúlsz, igazítsd ehhez.
+- Kivételnél a cél alapból az, amelyiké a legtöbb pénz az adott eszközön; „Általánosból”
+  nem vehető ki több, mint a célhoz nem rendelt rész.
 
 ## Munkafolyamat
 

@@ -185,12 +185,14 @@ export function WithdrawForm({
   accounts,
   goals,
   today,
+  defaultGoal,
 }: {
   assetId: string;
   balance: number;
   accounts: Opt[];
   goals: Opt[];
   today: string;
+  defaultGoal?: string;
 }) {
   return (
     <ActionForm action={withdraw} className="flex flex-col gap-4">
@@ -205,8 +207,8 @@ export function WithdrawForm({
         <Select name="account_id" options={accounts} />
       </Label>
       {goals.length > 0 && (
-        <Label text="Melyik cél pénze volt?">
-          <Select name="goal_id" options={[{ value: "", label: "Általános (nincs célja)" }, ...goals]} />
+        <Label text="Melyik cél pénze volt?" hint="Abból a célból vonódik le, amelyiket választod.">
+          <Select name="goal_id" options={[{ value: "", label: "Általános (nincs célja)" }, ...goals]} defaultValue={defaultGoal} />
         </Label>
       )}
       <Label text="Dátum">

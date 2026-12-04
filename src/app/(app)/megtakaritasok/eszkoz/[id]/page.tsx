@@ -15,7 +15,7 @@ export default async function AssetPage({ params }: { params: Promise<{ id: stri
   if (!/^[0-9a-f-]{36}$/i.test(id)) notFound();
   const { ledger } = await requireLedger();
   const supabase = await createClient();
-  const [assetRes, balRes, accRes, goals] = await Promise.all([
+  const [assetRes, balRes, accRes, goals, flowRes] = await Promise.all([
     supabase
       .from("savings_assets")
       .select("id, name, kind, maturity_date, note")
@@ -26,12 +26,25 @@ export default async function AssetPage({ params }: { params: Promise<{ id: stri
     supabase.rpc("asset_balances", { p_ledger_id: ledger.ledger_id }),
     supabase.from("accounts").select("id, name, kind").eq("ledger_id", ledger.ledger_id).is("archived_at", null),
     loadGoals(ledger.ledger_id),
+    supabase
+      .from("transactions")
+      .select("kind, amount, principal, goal_id")
+      .eq("ledger_id", ledger.ledger_id)
+      .eq("asset_id", id)
+      .in("kind", ["saving", "withdrawal"]),
   ]);
   const asset = assetRes.data;
   if (!asset) notFound();
   const bal = balRes.data?.find((a) => a.asset_id === id);
   const balance = bal?.balance ?? 0;
   const earned = bal?.earned ?? 0;
+  // Melyik célé a legtöbb pénz ezen az eszközön? Kivételnél ezt ajánljuk fel.
+  const perGoal = new Map<string, number>();
+  for (const t of flowRes.data ?? []) {
+    const k = t.goal_id ?? "";
+    perGoal.set(k, (perGoal.get(k) ?? 0) + (t.kind === "saving" ? t.amount : -(t.principal ?? t.amount)));
+  }
+  const defaultGoal = [...perGoal].sort((a, b) => b[1] - a[1])[0]?.[0] ?? "";
   const accounts = (accRes.data ?? [])
     .sort((a, b) => (a.kind === "checking" ? -1 : 1) - (b.kind === "checking" ? -1 : 1))
     .map((a) => ({ value: a.id, label: a.name }));
@@ -62,6 +75,7 @@ export default async function AssetPage({ params }: { params: Promise<{ id: stri
                 balance={balance}
                 accounts={accounts}
                 goals={goals.map((g) => ({ value: g.id, label: `${g.name} · ${formatFt(g.balance)}` }))}
+                defaultGoal={defaultGoal}
                 today={todayIso()}
               />
             </div>

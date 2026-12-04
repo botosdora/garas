@@ -127,10 +127,18 @@ export async function withdraw(_p: ActionState, f: FormData): Promise<ActionStat
   const { data: bals } = await supabase.rpc("asset_balances", { p_ledger_id: ledger.ledger_id });
   const bal = bals?.find((a) => a.asset_id === assetId)?.balance ?? 0;
   if (principal > bal) return { error: `Az eszközön csak ${bal.toLocaleString("hu-HU")} Ft van.` };
+  const goals = await loadGoals(ledger.ledger_id);
   if (goalId) {
-    const goal = (await loadGoals(ledger.ledger_id)).find((g) => g.id === goalId);
+    const goal = goals.find((g) => g.id === goalId);
     if (goal && principal > goal.balance)
-      return { error: `A célon csak ${goal.balance.toLocaleString("hu-HU")} Ft van; válassz kevesebbet vagy „Általános”-t.` };
+      return { error: `A célon csak ${goal.balance.toLocaleString("hu-HU")} Ft van; válassz kevesebbet vagy másik célt.` };
+  } else {
+    const total = (bals ?? []).reduce((s, a) => s + a.balance, 0);
+    const general = total - goals.reduce((s, g) => s + g.balance, 0);
+    if (principal > general)
+      return {
+        error: `Az általános (célhoz nem rendelt) részen csak ${Math.max(general, 0).toLocaleString("hu-HU")} Ft van. Válaszd ki, melyik cél pénze volt.`,
+      };
   }
   const { error } = await supabase.from("transactions").insert({
     ledger_id: ledger.ledger_id,

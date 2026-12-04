@@ -73,7 +73,8 @@ export async function loadOverview(ledgerId: string, startDay: number) {
   let income = 0;
   let spentSoFar = 0;
   let upcomingRecurring = 0;
-  let saved = 0;
+  let savedGross = 0;
+  let withdrawn = 0;
   let recurringExpenseTotal = 0;
   const spentByCategory = new Map<string, number>();
   const addSpent = (categoryId: string | null, amount: number) => {
@@ -86,7 +87,8 @@ export async function loadOverview(ledgerId: string, startDay: number) {
     else if (t.kind === "expense") {
       spentSoFar += t.amount;
       addSpent(t.category_id, t.amount);
-    } else if (t.kind === "saving" && t.account_id) saved += t.amount; // számla nélküli = kezdő egyenleg
+    } else if (t.kind === "saving" && t.account_id) savedGross += t.amount; // számla nélküli = kezdő egyenleg
+    else if (t.kind === "withdrawal") withdrawn += t.amount; // a kivett pénz visszakerül a szabad pénzbe
   }
 
   const upcoming: { name: string; kind: string; amount: number; occursOn: string }[] = [];
@@ -106,10 +108,13 @@ export async function loadOverview(ledgerId: string, startDay: number) {
   const plannedSaving = goals
     .filter((g) => !g.achieved_at)
     .reduce((sum, g) => sum + (g.monthly_plan ?? 0), 0);
+  // A hónap nettó félretétele: félretett mínusz kivett (ha visszavetted, nem számít félretettnek)
+  const savedNet = savedGross - withdrawn;
+  const saved = Math.max(savedNet, 0);
   const savingStillPlanned = Math.max(plannedSaving - saved, 0);
 
   // Szabadon költhető = bevétel − eddigi kiadás − még jövő rendszeres kiadás − félretett − még tervezett félretétel
-  const available = income - spentSoFar - upcomingRecurring - saved - savingStillPlanned;
+  const available = income - spentSoFar - upcomingRecurring - savedNet - savingStillPlanned;
   const daysLeft = period.length - period.dayNo + 1;
   const elapsed = period.dayNo / period.length;
 
