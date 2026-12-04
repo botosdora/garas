@@ -44,3 +44,15 @@ export function formatShortDate(iso: string): string {
   const [, m, d] = iso.split("-").map(Number);
   return `${MONTHS_SHORT[m - 1]} ${d}.`;
 }
+
+/** A hónap neve -hoz/-hez raggal: "novemberhez", "januárhoz" */
+export function monthAllative(monthIndex: number): string {
+  const name = MONTHS[monthIndex];
+  const back = /[aáoóuú][^aáeéiíoóöőuúüű]*$/.test(name);
+  return `${name}${back ? "hoz" : "hez"}`;
+}
+
+/** Névelő: "az" magánhangzó előtt, különben "a" ("az Étel", "a Lakás") */
+export function article(word: string): string {
+  return /^[aáeéiíoóöőuúüű]/i.test(word) ? "az" : "a";
+}

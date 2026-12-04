@@ -104,6 +104,12 @@ szakszavak nélkül magyarázz, és amit lehet, csináld meg helyette.
    adatmentés (export).
 
 Megjegyzések:
+- Diagramok: a kategóriaszínek rögzített, színtévesztőkre ellenőrzött palettából jönnek
+  (`--series-1…8` a `globals.css`-ben, világos/sötét külön), a kategória a **sorrendje**
+  szerint kapja (`ExpenseItem.colorIdx`), a 8 utániak semleges szürkét – ne nagyság szerint
+  színezz. Tételek: havi trend (`TrendBars`), Keretek fül (`Budgets`), keresés
+  (`kiadasok/kereses`), havi zárás (`kiadasok/zaras`, `src/lib/monthclose.ts`; a havi
+  összefoglaló értesítés ide visz, 0004). A vagyongörbe rámutatásra értéket mutat.
 - Felület-építőelemek (`src/components/sheet.tsx`): `Sheet` / `SheetButton` (alulról felcsúszó
   panel, natív `<dialog>`), `MoreMenu` + `MenuSheetRow` / `MenuLinkRow` / `DangerAction` (a fejléc
   „⋯” menüje; a törlés mindig ide kerül, megerősítéssel), `useConfirm()` (a `ConfirmProvider` a
@@ -118,8 +124,7 @@ Megjegyzések:
 - A „szabadon költhető” a főoldalon (a felhasználó döntése, 2026-12-04): a szabad pénz most
   (folyószámla + pénztárca egyenlege) + a hónapban még beérkező rendszeres bevétel − a még
   hátralévő rendszeres kiadások − a célok havi tervéből még be nem tett rész (a hónap nettó
-  félretétele = félretétel − kivétel). Így a korábbról maradt pénz is számít. A havi
-  összefoglaló értesítés (SQL) bruttó félretételt mond – ha hozzányúlsz, igazítsd.
+  félretétele = félretétel − kivétel). Így a korábbról maradt pénz is számít.
 - Kivételnél a cél alapból az, amelyiké a legtöbb pénz az adott eszközön; „Általánosból”
   nem vehető ki több, mint a célhoz nem rendelt rész.
 

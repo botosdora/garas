@@ -1,6 +1,6 @@
 import "server-only";
 import { createClient } from "@/lib/supabase/server";
-import { parseIso, periodFor, previousPeriodStart, toIso, todayIso } from "@/lib/dates";
+import { addDays as addDaysIso, parseIso, periodFor, previousPeriodStart, toIso, todayIso } from "@/lib/dates";
 
 // A Kiadások oldal adatai egy pénzügyi hónapra (kiadások vagy bevételek).
 
@@ -17,6 +17,8 @@ export type ExpenseItem = {
   subName: string | null;
   note: string | null;
   recurring: boolean;
+  /** a főkategória rögzített színhelye (0–7), -1 = semleges szürke */
+  colorIdx: number;
 };
 
 export async function loadExpenses(
@@ -48,12 +50,21 @@ export async function loadExpenses(
       .order("occurred_on", { ascending: false })
       .order("created_at", { ascending: false }),
     supabase.rpc("recurring_occurrences", { p_ledger_id: ledgerId, p_from: period.start, p_to: until }),
-    supabase.from("categories").select("id, parent_id, name, icon").eq("ledger_id", ledgerId),
+    supabase.from("categories").select("id, parent_id, name, icon, kind, position, created_at").eq("ledger_id", ledgerId),
   ]);
   const err = [txRes, recRes, catRes].find((r) => r.error)?.error;
   if (err) throw new Error(err.message);
 
   const cats = new Map((catRes.data ?? []).map((c) => [c.id, c]));
+  // Rögzített szín a főkategória sorrendje szerint (nem a nagyság szerint), így szűréskor sem vált
+  const topOrder = (catRes.data ?? [])
+    .filter((c) => !c.parent_id && c.kind === kind)
+    .sort((a, b) => a.position - b.position || a.created_at.localeCompare(b.created_at))
+    .map((c) => c.id);
+  const colorIdx = (topId: string | null) => {
+    const i = topId ? topOrder.indexOf(topId) : -1;
+    return i >= 0 && i < 8 ? i : -1;
+  };
   const describe = (categoryId: string | null) => {
     const cat = categoryId ? cats.get(categoryId) : undefined;
     if (!cat) return { topId: null, topName: "Egyéb", topIcon: "dots", subName: null };
@@ -73,6 +84,7 @@ export async function loadExpenses(
       ...d,
       note: t.note,
       recurring: false,
+      colorIdx: colorIdx(d.topId),
     });
   }
   for (const o of recRes.data ?? []) {
@@ -87,10 +99,39 @@ export async function loadExpenses(
       ...d,
       note: null,
       recurring: true,
+      colorIdx: colorIdx(d.topId),
     });
   }
   // Napok szerint csökkenő sorrend; egy napon belül a rendszeresek a végén.
   items.sort((a, b) => b.date.localeCompare(a.date) || Number(a.recurring) - Number(b.recurring));
+
+  // Trend: az előző 5 hónap + a nézett hónap összege (egy lekérdezéssel)
+  const starts: string[] = [period.start];
+  for (let i = 0; i < 5; i++) starts.unshift(previousPeriodStart(starts[0], startDay));
+  const [trendTx, trendOcc] = await Promise.all([
+    supabase
+      .from("transactions")
+      .select("amount, occurred_on")
+      .eq("ledger_id", ledgerId)
+      .eq("kind", kind)
+      .gte("occurred_on", starts[0])
+      .lt("occurred_on", period.start),
+    supabase.rpc("recurring_occurrences", {
+      p_ledger_id: ledgerId,
+      p_from: starts[0],
+      p_to: addDaysIso(period.start, -1),
+    }),
+  ]);
+  const totals = new Map<string, number>(starts.map((st) => [st, 0]));
+  const add = (d: string, n: number) => {
+    const st = periodFor(d, startDay).start;
+    if (totals.has(st)) totals.set(st, totals.get(st)! + n);
+  };
+  for (const t of trendTx.data ?? []) add(t.occurred_on, t.amount);
+  for (const o of trendOcc.data ?? []) if (o.kind === kind) add(o.occurs_on, o.amount);
+  // a nézett hónap összege a fenti listából (ugyanaz, mint a kördiagramé)
+  totals.set(period.start, items.reduce((sum, i) => sum + i.amount, 0));
+  const trend = starts.map((st) => ({ start: st, month: periodFor(st, startDay).labelMonth, total: totals.get(st)! }));
 
   const s = parseIso(period.start);
   const labelYear = startDay <= 15 ? s.y : s.m === 12 ? s.y + 1 : s.y;
@@ -102,5 +143,6 @@ export async function loadExpenses(
     nextStart: isCurrent ? null : toIso(s.y, s.m + 1, startDay),
     isCurrent,
     items,
+    trend,
   };
 }

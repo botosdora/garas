@@ -7,9 +7,12 @@ import { CategoryIcon } from "@/components/CategoryIcon";
 import { MONTHS, formatNumber, formatShortDate } from "@/lib/format";
 import { addDays } from "@/lib/dates";
 import type { ExpenseItem } from "@/lib/expenses";
+import { TrendBars } from "./TrendBars";
 
 // A kategóriák színei a kördiagramon, nagyság szerinti sorrendben.
-const COLORS = ["var(--ink)", "var(--accent)", "#9BC51E", "#FF5C8A", "#3D7BFF", "#F5B454", "#19B394", "#A3A39B"];
+// A kategóriák színei: rögzített, színtévesztőkre ellenőrzött paletta (globals.css --series-1…8);
+// a kategória a sorrendje alapján kapja, a 8 utániak semleges szürkét.
+const seriesColor = (idx: number) => (idx >= 0 ? `var(--series-${idx + 1})` : "var(--faint)");
 // Lefúrva (alkategóriák) ugyanaz a szín, egyre halványabban.
 const SHADES = [1, 0.7, 0.47, 0.3, 0.2, 0.14];
 const WEEKDAYS = ["Vasárnap", "Hétfő", "Kedd", "Szerda", "Csütörtök", "Péntek", "Szombat"];
@@ -36,6 +39,7 @@ export function ExpensesView({
   isCurrent,
   items,
   kind,
+  trend,
 }: {
   today: string;
   period: { start: string };
@@ -45,6 +49,7 @@ export function ExpensesView({
   isCurrent: boolean;
   items: ExpenseItem[];
   kind: "expense" | "income";
+  trend: { start: string; month: number; total: number }[];
 }) {
   const inc = kind === "income";
   // a hivatkozások megtartják, hogy kiadást vagy bevételt nézünk
@@ -60,7 +65,9 @@ export function ExpensesView({
 
   const visible = noFixed ? items.filter((i) => !i.recurring) : items;
   const tops = sumBy(visible, (i) => i.topId ?? "egyeb", (i) => i.topName);
-  const colorOf = new Map(tops.map((t, n) => [t.key, COLORS[n % COLORS.length]]));
+  const colorOf = new Map(
+    visible.map((i) => [i.topId ?? "egyeb", seriesColor(i.colorIdx)] as const),
+  );
   const drilled = drill !== null && tops.some((t) => t.key === drill);
   const drillName = drilled ? tops.find((t) => t.key === drill)!.name : "";
   const inDrill = drilled ? visible.filter((i) => (i.topId ?? "egyeb") === drill) : visible;
@@ -129,6 +136,23 @@ export function ExpensesView({
         </button>
       </div>
 
+      {!isCurrent && (
+        <Link
+          href={`/kiadasok/zaras?ho=${period.start}`}
+          className="flex items-center justify-between rounded-[22px] border border-hero-border bg-hero px-4 py-3.5 text-hero-ink"
+        >
+          <span className="text-sm font-extrabold">{label.year}. {MONTHS[label.month]} – havi zárás</span>
+          <ChevronRight aria-hidden size={18} className="text-neon" />
+        </Link>
+      )}
+      {trend.some((t) => t.total > 0) && (
+        <TrendBars
+          trend={trend}
+          current={period.start}
+          label={inc ? "Bevétel havonta" : "Kiadás havonta"}
+          hrefFor={(st) => q(st === trend.at(-1)?.start && isCurrent ? undefined : st)}
+        />
+      )}
       {visible.length === 0 ? (
         <section className="rounded-[28px] border border-card-border bg-card p-5 text-sm text-muted">
           {items.length === 0
@@ -219,7 +243,7 @@ export function ExpensesView({
                 </div>
                 <ul>
                   {list.map((i) => {
-                    const color = colorOf.get(i.topId ?? "egyeb") ?? COLORS[0];
+                    const color = seriesColor(i.colorIdx);
                     const row = (
                       <>
                         <span

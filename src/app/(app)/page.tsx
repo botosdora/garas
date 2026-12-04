@@ -108,6 +108,19 @@ export default async function HomePage() {
           </div>
         </section>
 
+        {period.dayNo <= 7 && (
+          <Link
+            href="/kiadasok/zaras"
+            className="flex items-center justify-between gap-3 rounded-[22px] border border-card-border bg-card px-4 py-3.5"
+          >
+            <span className="flex flex-col gap-0.5">
+              <span className="text-sm font-extrabold">Lezárult {MONTHS[(period.labelMonth + 11) % 12]}</span>
+              <span className="text-xs text-muted">Nézd meg a havi összefoglalót</span>
+            </span>
+            <ChevronRight aria-hidden size={18} />
+          </Link>
+        )}
+
         {/* Még hátralévő rendszeres tételek */}
         {o.upcoming.length > 0 && (
           <section className="flex flex-col gap-3 rounded-[28px] border border-card-border bg-card p-[18px]">

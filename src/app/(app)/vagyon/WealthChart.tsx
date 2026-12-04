@@ -1,7 +1,12 @@
+"use client";
+
+import { useRef, useState } from "react";
 import { MONTHS_SHORT, formatNumber } from "@/lib/format";
 
 /** Havi vonaldiagram a neon kártyán: rácsvonalak millió forintban, az utolsó pont kiemelve. */
 export function WealthChart({ points }: { points: { month: number; total: number }[] }) {
+  const [hover, setHover] = useState<number | null>(null);
+  const svgRef = useRef<SVGSVGElement>(null);
   const W = 354;
   const H = 190;
   const left = 44;
@@ -33,8 +38,25 @@ export function WealthChart({ points }: { points: { month: number; total: number
   const line = points.map((p, i) => `${x(i).toFixed(1)},${y(p.total).toFixed(1)}`).join(" ");
   const last = points.length - 1;
   const labelEvery = Math.ceil(points.length / 7);
+  // Rámutatás: a legközelebbi hónap kiválasztása a mutató vízszintes helye alapján
+  function pick(clientX: number) {
+    const r = svgRef.current?.getBoundingClientRect();
+    if (!r) return;
+    const vx = ((clientX - r.left) / r.width) * W;
+    let best = 0;
+    for (let i = 0; i < points.length; i++) if (Math.abs(x(i) - vx) < Math.abs(x(best) - vx)) best = i;
+    setHover(best);
+  }
+  const hv = hover !== null ? points[hover] : null;
+  const tipW = 112;
+  const tipX = hover !== null ? Math.min(Math.max(x(hover) - tipW / 2, left), W - tipW) : 0;
   return (
     <svg
+      ref={svgRef}
+      onPointerMove={(e) => pick(e.clientX)}
+      onPointerDown={(e) => pick(e.clientX)}
+      onPointerLeave={() => setHover(null)}
+      style={{ touchAction: "pan-y" }}
       width="100%"
       viewBox={`0 0 ${W} ${H}`}
       role="img"
@@ -79,6 +101,19 @@ export function WealthChart({ points }: { points: { month: number; total: number
               {MONTHS_SHORT[p.month]}
             </text>
           ),
+      )}
+      {hv && hover !== null && (
+        <g pointerEvents="none">
+          <line x1={x(hover)} x2={x(hover)} y1={top - 6} y2={bottom} stroke="#121212" strokeOpacity="0.35" strokeWidth="1.5" />
+          <circle cx={x(hover)} cy={y(hv.total)} r="6" fill="#121212" stroke="#D8F65C" strokeWidth="2" />
+          <rect x={tipX} y={Math.max(y(hv.total) - 46, 0)} width={tipW} height="34" rx="10" fill="#121212" />
+          <text x={tipX + tipW / 2} y={Math.max(y(hv.total) - 46, 0) + 14} textAnchor="middle" fontSize="10" fontWeight="700" fill="#B8B8B2">
+            {MONTHS_SHORT[hv.month]}
+          </text>
+          <text x={tipX + tipW / 2} y={Math.max(y(hv.total) - 46, 0) + 28} textAnchor="middle" fontSize="12" fontWeight="800" fill="#D8F65C">
+            {formatNumber(hv.total)} Ft
+          </text>
+        </g>
       )}
     </svg>
   );
