@@ -103,10 +103,11 @@ Megjegyzések:
   vissza a főoldalra + `showToast()` (`src/components/Toast.tsx`, a gyökér layoutban).
 - Betűk: `@fontsource-variable/*` csomagokból (a `next/font/google` ebben a Next
   verzióban nem fordul le).
-- A „szabadon költhető” a főoldalon: a hónap bevétele (rendszeresekkel) − eddigi kiadás
-  − még hátralévő rendszeres kiadás − nettó félretett (félretétel − kivétel a hónapban)
-  − még tervezett félretétel (a célok havi terve). A havi összefoglaló értesítés (SQL) még
-  bruttó félretételt mond – ha hozzányúlsz, igazítsd ehhez.
+- A „szabadon költhető” a főoldalon (a felhasználó döntése, 2026-12-04): a szabad pénz most
+  (folyószámla + pénztárca egyenlege) + a hónapban még beérkező rendszeres bevétel − a még
+  hátralévő rendszeres kiadások − a célok havi tervéből még be nem tett rész (a hónap nettó
+  félretétele = félretétel − kivétel). Így a korábbról maradt pénz is számít. A havi
+  összefoglaló értesítés (SQL) bruttó félretételt mond – ha hozzányúlsz, igazítsd.
 - Kivételnél a cél alapból az, amelyiké a legtöbb pénz az adott eszközön; „Általánosból”
   nem vehető ki több, mint a célhoz nem rendelt rész.
 

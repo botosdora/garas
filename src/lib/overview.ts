@@ -73,6 +73,7 @@ export async function loadOverview(ledgerId: string, startDay: number) {
   let income = 0;
   let spentSoFar = 0;
   let upcomingRecurring = 0;
+  let upcomingIncome = 0;
   let savedGross = 0;
   let withdrawn = 0;
   let recurringExpenseTotal = 0;
@@ -95,6 +96,7 @@ export async function loadOverview(ledgerId: string, startDay: number) {
   for (const o of occurrences) {
     if (o.kind === "income") {
       income += o.amount;
+      if (o.occurs_on > today) upcomingIncome += o.amount;
     } else {
       recurringExpenseTotal += o.amount;
       addSpent(o.category_id, o.amount); // a keretbe a rendszeres kiadás is beleszámít
@@ -113,8 +115,11 @@ export async function loadOverview(ledgerId: string, startDay: number) {
   const saved = Math.max(savedNet, 0);
   const savingStillPlanned = Math.max(plannedSaving - saved, 0);
 
-  // Szabadon költhető = bevétel − eddigi kiadás − még jövő rendszeres kiadás − félretett − még tervezett félretétel
-  const available = income - spentSoFar - upcomingRecurring - savedNet - savingStillPlanned;
+  // Szabadon költhető a hónap végéig = a szabad pénz most (folyószámla + pénztárca)
+  // + a hónapban még beérkező rendszeres bevétel − a még hátralévő rendszeres kiadások
+  // − a célok havi tervéből még be nem tett rész. Így a korábbról maradt pénz is számít.
+  const freeNow = (accRes.data ?? []).reduce((sum, a) => sum + a.balance, 0);
+  const available = freeNow + upcomingIncome - upcomingRecurring - savingStillPlanned;
   const daysLeft = period.length - period.dayNo + 1;
   const elapsed = period.dayNo / period.length;
 
