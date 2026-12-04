@@ -88,25 +88,6 @@ export function ExpensesView({
 
   return (
     <main className="flex flex-col gap-3.5 px-4 pt-1 pb-[110px]">
-      <nav aria-label="Kiadás vagy bevétel" className="grid grid-cols-2 gap-0.5 rounded-full bg-card p-[3px]">
-        {[
-          { label: "Kiadás", on: !inc, href: `/kiadasok${isCurrent ? "" : `?ho=${period.start}`}` },
-          { label: "Bevétel", on: inc, href: `/kiadasok?tipus=bevetel${isCurrent ? "" : `&ho=${period.start}`}` },
-        ].map((t) => (
-          <Link
-            key={t.label}
-            href={t.href}
-            replace
-            scroll={false}
-            aria-current={t.on ? "page" : undefined}
-            className={`flex h-9 items-center justify-center rounded-full text-[13px] font-extrabold ${
-              t.on ? "bg-ink text-bg" : "text-muted"
-            }`}
-          >
-            {t.label}
-          </Link>
-        ))}
-      </nav>
       <div className="flex items-center justify-between gap-2">
         <div className="flex items-center rounded-full bg-card p-1">
           <Link

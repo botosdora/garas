@@ -133,7 +133,7 @@ export default async function HomePage() {
         <section className="flex flex-col gap-3.5 rounded-[28px] border border-card-border bg-card p-[18px]">
           <div className="flex items-baseline justify-between">
             <h2 className="text-[17px] font-extrabold">Keretek</h2>
-            <Link href="/kiadasok" className="text-[13px] font-bold text-muted">
+            <Link href="/kiadasok?tipus=keretek" className="text-[13px] font-bold text-muted">
               Mind ›
             </Link>
           </div>

@@ -208,6 +208,7 @@ export async function loadOverview(ledgerId: string, startDay: number) {
       saved,
       plannedSaving,
       savingStillPlanned,
+      recurringExpenseTotal,
       freeNow,
       accounts: (accRes.data ?? []).map((a) => ({ name: a.name, balance: a.balance })),
       available,
