@@ -66,6 +66,11 @@ szakszavak nélkül magyarázz, és amit lehet, csináld meg helyette.
    kategóriák, keretek, kezdő egyenlegek, hónap kezdőnapja) → értesítések; a rögzítésben
    még hiányzik a kivétel, átcsoportosítás, egyeztetés, és a tételek szerkesztése/törlése.
 
+Felhasználói visszajelzés, később javítandó:
+- Rögzítés mentésekor a lenti „Mentés” gomb/felirat töltés közben csúnya, nem gördülékeny.
+- Oldalváltásnál látványos a várakozás, mielőtt átvált (kellenek `loading.tsx` vázak /
+  azonnali visszajelzés).
+
 Megjegyzések:
 - Betűk: `@fontsource-variable/*` csomagokból (a `next/font/google` ebben a Next
   verzióban nem fordul le).
