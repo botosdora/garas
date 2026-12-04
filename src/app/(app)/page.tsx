@@ -1,4 +1,6 @@
 import Link from "next/link";
+import { ChevronRight } from "lucide-react";
+import { SheetButton } from "@/components/sheet";
 import { PageHeader } from "@/components/PageHeader";
 import { BrickHouse, HalfGauge, Ring, SmallRing, Sparkline } from "@/components/charts";
 import { loadOverview } from "@/lib/overview";
@@ -53,19 +55,28 @@ export default async function HomePage() {
               {STATUS[month.status]}
             </span>
           </div>
-          <div className="flex flex-col gap-0.5">
-            <span className="font-display text-4xl font-semibold tracking-[-0.03em]">
-              {month.available < 0 ? "−" : ""}
-              {formatFt(Math.abs(month.available))}
-            </span>
-            <span className="text-[13px] text-hero-muted">
-              {perDay > 0
-                ? `ez napi ~${formatNumber(perDay)} Ft a hónap végéig`
-                : month.income === 0
-                  ? "Még nincs bevétel ebben a hónapban"
-                  : "A hónap hátralévő részére nem maradt keret"}
-            </span>
-          </div>
+          <SheetButton
+            title="Hogyan jön ki?"
+            className="flex flex-col items-start gap-0.5 text-left"
+            label={
+              <>
+                <span className="font-display text-4xl font-semibold tracking-[-0.03em]">
+                  {month.available < 0 ? "−" : ""}
+                  {formatFt(Math.abs(month.available))}
+                </span>
+                <span className="text-[13px] text-hero-muted">
+                  {perDay > 0
+                    ? `ez napi ~${formatNumber(perDay)} Ft a hónap végéig`
+                    : "A hónap hátralévő részére nem maradt keret"}
+                  <span className="ml-1.5 inline-flex items-center gap-0.5 font-bold text-neon">
+                    Hogyan jön ki? <ChevronRight aria-hidden size={14} strokeWidth={2.8} />
+                  </span>
+                </span>
+              </>
+            }
+          >
+            <Breakdown month={month} days={month.daysLeft} />
+          </SheetButton>
           <div className="flex items-center gap-[18px]">
             <svg
               width="116"
@@ -286,6 +297,54 @@ function Legend({ color, label, value, of }: { color: string; label: string; val
         {value}
         {of && <span className="font-semibold text-hero-muted"> / {of}</span>}
       </dd>
+    </div>
+  );
+}
+
+type Month = Awaited<ReturnType<typeof loadOverview>>["month"];
+
+/** A „szabadon költhető” levezetése soronként. */
+function Breakdown({ month, days }: { month: Month; days: number }) {
+  const rows: { label: string; hint?: string; amount: number; sign: "+" | "−" | "" }[] = [
+    ...month.accounts.map((a) => ({ label: a.name, hint: "mostani egyenleg", amount: a.balance, sign: "" as const })),
+    { label: "Még beérkezik", hint: "rendszeres bevétel a hónap hátralévő részében", amount: month.upcomingIncome, sign: "+" },
+    { label: "Még levonódik", hint: "rendszeres kiadások a hónap hátralévő részében", amount: month.upcomingRecurring, sign: "−" },
+    {
+      label: "Még félreteendő",
+      hint:
+        month.plannedSaving > 0
+          ? `a célok havi tervéből (${formatNumber(month.plannedSaving)} Ft) még be nem tett rész`
+          : "nincs havi félretételi terv",
+      amount: month.savingStillPlanned,
+      sign: "−",
+    },
+  ];
+  return (
+    <div className="flex flex-col pb-2">
+      {rows.map((r) => (
+        <div key={r.label} className="flex items-start justify-between gap-3 border-t border-line py-3 first:border-t-0">
+          <span className="flex flex-col gap-0.5">
+            <span className="text-sm font-extrabold">{r.label}</span>
+            {r.hint && <span className="text-xs text-muted">{r.hint}</span>}
+          </span>
+          <span className="text-sm font-extrabold whitespace-nowrap">
+            {r.amount === 0 ? "" : r.sign}
+            {r.amount < 0 ? "−" : ""}
+            {formatFt(Math.abs(r.amount))}
+          </span>
+        </div>
+      ))}
+      <div className="mt-1 flex items-center justify-between gap-3 rounded-2xl bg-hero px-4 py-3.5 text-hero-ink">
+        <span className="text-sm font-extrabold">= Szabadon költhető</span>
+        <span className="font-display text-lg font-semibold">
+          {month.available < 0 ? "−" : ""}
+          {formatFt(Math.abs(month.available))}
+        </span>
+      </div>
+      <p className="pt-3 text-xs leading-relaxed text-muted">
+        Ennyit költhetsz még a hónap végéig ({days} nap) úgy, hogy a rendszeres kiadásaidra és a tervezett
+        félretételre is jusson. Ha valamelyik egyenleg nem stimmel, a Vagyon › Egyeztetéssel javíthatod.
+      </p>
     </div>
   );
 }
