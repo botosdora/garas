@@ -75,12 +75,24 @@ export function HalfGauge({ pct, color, label }: { pct: number; color: string; l
 /**
  * Téglánként épülő ház: alulról felfelé, soronként váltakozó kötésben.
  * Minden tégla a cél egy-egy részét jelenti; a teli téglák a haladást mutatják.
+ * Nincsenek körvonalak: a még hiányzó részek halvány, teli formák, így minden méretben egyforma.
+ * A tető a cél elérésekor színeződik be.
  */
-export function BrickHouse({ pct, label, width = 150 }: { pct: number; label: string; width?: number }) {
+export function BrickHouse({
+  pct,
+  label,
+  width = 150,
+  variant = "soft",
+}: {
+  pct: number;
+  label: string;
+  width?: number;
+  variant?: "soft" | "outline";
+}) {
   const rows = 6;
   const bricks: { x: number; y: number; w: number }[] = [];
   for (let row = 0; row < rows; row++) {
-    const y = 110 - row * 12;
+    const y = 109 - row * 12;
     const offset = row % 2 === 1;
     const widths = offset ? [9, 20, 20, 20, 20, 9] : [20, 20, 20, 20, 20];
     let x = 21;
@@ -90,20 +102,44 @@ export function BrickHouse({ pct, label, width = 150 }: { pct: number; label: st
     }
   }
   const filled = Math.floor(clamp(pct) * bricks.length);
+  const done = pct >= 1;
+  const ghost = "color-mix(in srgb, var(--accent) 20%, transparent)";
+  const outline = variant === "outline";
+  const line = { vectorEffect: "non-scaling-stroke" as const, strokeWidth: 1.5, stroke: "var(--faint)", strokeOpacity: 0.55 };
   return (
     <svg width={width} height={(width * 130) / 150} viewBox="0 0 150 130" role="img" aria-label={label}>
-      <line x1="4" y1="122" x2="146" y2="122" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
-      <rect x="104" y="26" width="12" height="22" fill="none" style={{ stroke: "var(--faint)" }} strokeWidth="1.5" strokeDasharray="3 3" />
-      <path d="M12 46 L75 8 L138 46" fill="none" style={{ stroke: "var(--faint)" }} strokeWidth="2.5" strokeLinejoin="round" strokeDasharray="5 4" />
-      {bricks.map((b, i) =>
-        i < filled ? (
-          <rect key={i} x={b.x} y={b.y} width={b.w} height="11" rx="2" style={{ fill: "var(--accent)" }} />
-        ) : (
-          <rect key={i} x={b.x} y={b.y} width={b.w} height="11" rx="2" fill="none" style={{ stroke: "var(--faint)" }} strokeOpacity="0.6" strokeDasharray="3 2" />
-        ),
-      )}
-      <rect x="65" y="94" width="20" height="27" rx="3" style={{ fill: "var(--card)" }} stroke="currentColor" strokeWidth="2" />
-      <circle cx="80" cy="108" r="1.6" fill="currentColor" />
+      {/* kémény és tető */}
+      <polygon
+        points="104,18 116,18 116,32.2 104,25.1"
+        strokeLinejoin="round"
+        style={outline ? { fill: done ? "var(--accent)" : "none", ...line } : { fill: done ? "var(--accent)" : ghost }}
+      />
+      <path
+        d="M14 44 L75 8 L136 44 Z"
+        strokeLinejoin="round"
+        style={outline ? { fill: done ? "var(--accent)" : "none", ...line } : { fill: done ? "var(--accent)" : ghost }}
+      />
+      {bricks.map((b, i) => (
+        <rect
+          key={i}
+          x={b.x}
+          y={b.y}
+          width={b.w}
+          height="10"
+          rx="2.5"
+          style={
+            i < filled
+              ? { fill: "var(--accent)" }
+              : outline
+                ? { fill: "none", ...line }
+                : { fill: ghost }
+          }
+        />
+      ))}
+      {/* ajtó és talaj */}
+      <rect x="64" y="93" width="22" height="26" rx="4" style={{ fill: "var(--ink)" }} />
+      <circle cx="80" cy="106.5" r="1.8" style={{ fill: "var(--card)" }} />
+      <rect x="6" y="119" width="138" height="3" rx="1.5" style={{ fill: "var(--ink)" }} />
     </svg>
   );
 }

@@ -2,7 +2,7 @@
 
 import { useActionState, useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
-import { ChevronDown, LoaderCircle } from "lucide-react";
+import { Check, ChevronDown, LoaderCircle } from "lucide-react";
 import { useFormStatus } from "react-dom";
 import { showToast } from "@/components/Toast";
 import { formatNumber } from "@/lib/format";
@@ -199,8 +199,8 @@ export function Chips({
       {options.map((o) => (
         <label
           key={o.value}
-          className={`flex h-10 cursor-pointer items-center rounded-full px-3.5 text-[13px] font-bold ${
-            value === o.value ? "bg-hero text-hero-ink" : "bg-card"
+          className={`flex h-10 cursor-pointer items-center gap-1.5 rounded-full border-[1.5px] px-3.5 text-[13px] font-bold has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-accent ${
+            value === o.value ? "border-ink bg-ink text-bg" : "border-line text-ink"
           }`}
         >
           <input
@@ -214,6 +214,7 @@ export function Chips({
             }}
             className="sr-only"
           />
+          {value === o.value && <Check aria-hidden size={15} strokeWidth={3} />}
           {o.label}
         </label>
       ))}
