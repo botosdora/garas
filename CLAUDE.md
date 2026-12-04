@@ -66,12 +66,10 @@ szakszavak nélkül magyarázz, és amit lehet, csináld meg helyette.
    kategóriák, keretek, kezdő egyenlegek, hónap kezdőnapja) → értesítések; a rögzítésben
    még hiányzik a kivétel, átcsoportosítás, egyeztetés, és a tételek szerkesztése/törlése.
 
-Felhasználói visszajelzés, később javítandó:
-- Rögzítés mentésekor a lenti „Mentés” gomb/felirat töltés közben csúnya, nem gördülékeny.
-- Oldalváltásnál látványos a várakozás, mielőtt átvált (kellenek `loading.tsx` vázak /
-  azonnali visszajelzés).
-
 Megjegyzések:
+- Töltés: `src/app/(app)/loading.tsx` és `src/app/rogzites/loading.tsx` vázakat mutat
+  (`src/components/Skeleton.tsx`); új oldalcsoportnál is kell ilyen. Sikeres mentés után
+  vissza a főoldalra + `showToast()` (`src/components/Toast.tsx`, a gyökér layoutban).
 - Betűk: `@fontsource-variable/*` csomagokból (a `next/font/google` ebben a Next
   verzióban nem fordul le).
 - A „szabadon költhető” a főoldalon: a hónap bevétele (rendszeresekkel) − eddigi kiadás

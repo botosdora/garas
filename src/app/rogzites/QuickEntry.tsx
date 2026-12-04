@@ -3,7 +3,8 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
-import { CalendarDays, Coins, CreditCard, Delete, House, PencilLine, PiggyBank, X } from "lucide-react";
+import { CalendarDays, Coins, CreditCard, Delete, House, LoaderCircle, PencilLine, PiggyBank, X } from "lucide-react";
+import { showToast } from "@/components/Toast";
 import { CategoryIcon } from "@/components/CategoryIcon";
 import { formatNumber, formatShortDate } from "@/lib/format";
 import { saveEntry } from "./actions";
@@ -103,11 +104,9 @@ export function QuickEntry({
         note,
       });
       if (res.ok) {
-        setMessage({ ok: true, text: "Mentve ✓" });
-        setAmount("");
-        setNote("");
-        setShowNote(false);
-        router.refresh();
+        // Mentés után vissza a főoldalra, ott egy rövid üzenet jelzi a sikert.
+        showToast(`${KINDS.find((k) => k.kind === kind)?.label} mentve`);
+        router.replace("/");
       } else {
         setMessage({ ok: false, text: res.error });
       }
@@ -295,25 +294,31 @@ export function QuickEntry({
         ))}
       </section>
 
-      {message && (
-        <p
-          role={message.ok ? "status" : "alert"}
-          className={`text-center text-sm font-bold ${message.ok ? "text-olive" : "text-danger"}`}
-        >
-          {message.text}
-        </p>
-      )}
+      <div className="relative">
+        {message && (
+          <p
+            role={message.ok ? "status" : "alert"}
+            className={`absolute inset-x-0 -top-7 text-center text-sm font-bold ${message.ok ? "text-olive" : "text-danger"}`}
+          >
+            {message.text}
+          </p>
+        )}
+      </div>
       <button
         type="button"
         onClick={save}
         disabled={!canSave}
-        className={`h-[58px] shrink-0 rounded-[20px] text-base font-extrabold ${
-          canSave ? "bg-neon text-neon-ink" : "bg-line text-faint"
+        aria-busy={pending}
+        className={`flex h-[58px] shrink-0 items-center justify-center gap-2 rounded-[20px] text-base font-extrabold transition-colors ${
+          canSave || pending ? "bg-neon text-neon-ink" : "bg-line text-faint"
         }`}
       >
-        {pending
-          ? "Mentés…"
-          : n === 0
+        {pending ? (
+          <>
+            <LoaderCircle aria-hidden size={20} strokeWidth={2.6} className="animate-spin" />
+            Mentés…
+          </>
+        ) : n === 0
             ? "Írj be egy összeget"
             : kind !== "saving" && !current
               ? "Válassz kategóriát"

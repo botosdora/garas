@@ -1,4 +1,5 @@
 import type { Metadata, Viewport } from "next";
+import { Toast } from "@/components/Toast";
 import { getProfile } from "@/lib/session";
 // Betűk helyben (a next/font/google ebben a Next verzióban nem fordul le).
 import "@fontsource-variable/manrope";
@@ -34,7 +35,10 @@ export default async function RootLayout({ children }: { children: React.ReactNo
       data-theme={profile?.theme ?? "system"}
       style={style}
     >
-      <body className="min-h-dvh antialiased">{children}</body>
+      <body className="min-h-dvh antialiased">
+        {children}
+        <Toast />
+      </body>
     </html>
   );
 }
