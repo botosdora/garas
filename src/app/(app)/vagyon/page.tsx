@@ -7,6 +7,7 @@ import { loadWealth, type WealthRange } from "@/lib/wealth";
 import { formatFt, formatNumber, formatShortDate } from "@/lib/format";
 import { ReconcileButton } from "./Reconcile";
 import { WealthChart } from "./WealthChart";
+import { CountUp } from "@/components/CountUp";
 import { TransferForm } from "./Transfer";
 import { SheetButton } from "@/components/sheet";
 import { ArrowLeftRight } from "lucide-react";
@@ -55,7 +56,7 @@ export default async function WealthPage({ searchParams }: { searchParams: Promi
           </div>
           <span className="font-display text-[38px] leading-none font-semibold tracking-[-0.03em]">
             {w.total < 0 ? "−" : ""}
-            {formatFt(Math.abs(w.total))}
+            <CountUp value={Math.abs(w.total)} suffix=" Ft" />
           </span>
           {w.rangeChange !== null && (
             <span className="text-xs font-bold text-[#3D4A12]">

@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { ArrowDown, ArrowLeftRight, ArrowUp, ChevronRight, Banknote, Landmark, Lock, PiggyBank } from "lucide-react";
 import { PageHeader } from "@/components/PageHeader";
+import { CountUp } from "@/components/CountUp";
 import { BrickHouse, HalfGauge } from "@/components/charts";
 import { requireLedger } from "@/lib/session";
 import { ASSET_KIND_LABEL, loadSavings, monthLabel } from "@/lib/savings";
@@ -43,7 +44,9 @@ export default async function SavingsPage() {
               </span>
             )}
           </div>
-          <span className="font-display text-4xl font-semibold tracking-[-0.03em]">{formatFt(s.total)}</span>
+          <span className="font-display text-4xl font-semibold tracking-[-0.03em]">
+            <CountUp value={s.total} suffix=" Ft" />
+          </span>
           {parts.length > 0 && (
             <>
               <div className="flex h-3.5 gap-[3px]" aria-hidden>

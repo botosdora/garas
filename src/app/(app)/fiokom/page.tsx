@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { ChevronRight, LogOut } from "lucide-react";
+import { ChevronRight, Download, LogOut } from "lucide-react";
 import { SubPageHeader } from "@/components/SubPageHeader";
 import { getProfile, requireLedger } from "@/lib/session";
 import { isActive, loadCategories, loadRecurring } from "@/lib/settings";
@@ -145,6 +145,13 @@ export default async function AccountPage() {
             <span className="flex-1">Jelszó módosítása</span>
             <ChevronRight aria-hidden size={18} className="text-faint" />
           </Link>
+          <a href="/api/export" download className={`${row} text-sm font-extrabold`}>
+            <span className="flex flex-1 flex-col gap-0.5">
+              <span>Adatmentés</span>
+              <span className="text-xs font-semibold text-muted">Az összes tétel egy Excelben is megnyitható fájlban</span>
+            </span>
+            <Download aria-hidden size={18} className="text-faint" />
+          </a>
           <form action={signOut} className="pt-2">
             <button
               type="submit"

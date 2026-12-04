@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { ChevronRight } from "lucide-react";
 import { SheetButton } from "@/components/sheet";
+import { CountUp } from "@/components/CountUp";
 import { PageHeader } from "@/components/PageHeader";
 import { BrickHouse, HalfGauge, Ring, SmallRing, Sparkline } from "@/components/charts";
 import { loadOverview } from "@/lib/overview";
@@ -62,7 +63,7 @@ export default async function HomePage() {
               <>
                 <span className="font-display text-4xl font-semibold tracking-[-0.03em]">
                   {month.available < 0 ? "−" : ""}
-                  {formatFt(Math.abs(month.available))}
+                  <CountUp value={Math.abs(month.available)} suffix=" Ft" />
                 </span>
                 <span className="text-[13px] text-hero-muted">
                   {perDay > 0

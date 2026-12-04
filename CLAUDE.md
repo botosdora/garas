@@ -100,8 +100,11 @@ szakszavak nélkül magyarázz, és amit lehet, csináld meg helyette.
 5. **Logó: „lyukas garas”** – érme négyszögletes lyukkal (`src/components/Logo.tsx`: `Coin`,
    `Logo`; az érme színe `--logo-coin`: világosban tinta, sötétben neon, fekete kártyán
    `onDark`). Ikonok: neon érme fekete alapon.
-6. Következik: a Kiadásokon a keresés (a vázlaton van) és a keretek külön nézete;
-   adatmentés (export).
+6. Kész még: adatmentés (`/api/export`, CSV pontosvesszővel + BOM, Fiókom › Fiók),
+   napi ébresztő (`/api/ebreszto`, `vercel.json` cron – az ingyenes Supabase ne aludjon el),
+   képernyőváltás-átúszás (`ViewTransition` az (app) layoutban), `CountUp` a nagy számokon.
+7. Ötletlista, amit a felhasználó elvetett (most nem kell): rendszeres (automatikus)
+   félretétel, ház cél határidőből számolt havi összeg, zár (Face ID/PIN).
 
 Megjegyzések:
 - Diagramok: a kategóriaszínek rögzített, színtévesztőkre ellenőrzött palettából jönnek
