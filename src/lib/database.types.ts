@@ -1,528 +1,748 @@
-// IDEIGLENES, kézzel írt típusok a 0001_alapok.sql alapján.
-// Amint a Garas adatbázis elérhető, az `npm run db:types` felülírja ezt a fájlt.
-export type Json = string | number | boolean | null | { [key: string]: Json | undefined } | Json[]
+export type Json =
+  | string
+  | number
+  | boolean
+  | null
+  | { [key: string]: Json | undefined }
+  | Json[]
 
 export type Database = {
+  // Allows to automatically instantiate createClient with right options
+  // instead of createClient<Database, { PostgrestVersion: 'XX' }>(URL, KEY)
+  __InternalSupabase: {
+    PostgrestVersion: "17.1"
+  }
   public: {
     Tables: {
-      profiles: {
+      accounts: {
         Row: {
-          id: string
-          full_name: string | null
-          email: string | null
-          is_admin: boolean
-          theme: string
-          accent_light: string
-          accent_dark: string
-          notify_daily: boolean
-          daily_reminder_time: string
-          notify_budget: boolean
-          notify_monthly_summary: boolean
-          notify_goal_milestone: boolean
-          notify_goal_behind: boolean
+          archived_at: string | null
           created_at: string
-        }
-        Insert: {
           id: string
-          full_name?: string | null
-          email?: string | null
-          is_admin?: boolean
-          theme?: string
-          accent_light?: string
-          accent_dark?: string
-          notify_daily?: boolean
-          daily_reminder_time?: string
-          notify_budget?: boolean
-          notify_monthly_summary?: boolean
-          notify_goal_milestone?: boolean
-          notify_goal_behind?: boolean
+          is_default: boolean
+          kind: string
+          ledger_id: string
+          name: string
+          opening_balance: number
+          opening_date: string
+        }
+        ComputedFields: never
+        Insert: {
+          archived_at?: string | null
           created_at?: string
+          id?: string
+          is_default?: boolean
+          kind: string
+          ledger_id: string
+          name: string
+          opening_balance?: number
+          opening_date?: string
         }
         Update: {
-          id?: string
-          full_name?: string | null
-          email?: string | null
-          is_admin?: boolean
-          theme?: string
-          accent_light?: string
-          accent_dark?: string
-          notify_daily?: boolean
-          daily_reminder_time?: string
-          notify_budget?: boolean
-          notify_monthly_summary?: boolean
-          notify_goal_milestone?: boolean
-          notify_goal_behind?: boolean
+          archived_at?: string | null
           created_at?: string
+          id?: string
+          is_default?: boolean
+          kind?: string
+          ledger_id?: string
+          name?: string
+          opening_balance?: number
+          opening_date?: string
         }
-        Relationships: []
+        Relationships: [
+          {
+            foreignKeyName: "accounts_ledger_id_fkey"
+            columns: ["ledger_id"]
+            isOneToOne: false
+            referencedRelation: "ledgers"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      budgets: {
+        Row: {
+          amount: number
+          category_id: string
+          created_at: string
+          id: string
+          ledger_id: string
+          valid_from: string
+        }
+        ComputedFields: never
+        Insert: {
+          amount: number
+          category_id: string
+          created_at?: string
+          id?: string
+          ledger_id: string
+          valid_from: string
+        }
+        Update: {
+          amount?: number
+          category_id?: string
+          created_at?: string
+          id?: string
+          ledger_id?: string
+          valid_from?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "budgets_category_id_fkey"
+            columns: ["category_id"]
+            isOneToOne: false
+            referencedRelation: "categories"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "budgets_ledger_id_fkey"
+            columns: ["ledger_id"]
+            isOneToOne: false
+            referencedRelation: "ledgers"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      categories: {
+        Row: {
+          archived_at: string | null
+          created_at: string
+          icon: string | null
+          id: string
+          kind: string
+          ledger_id: string
+          name: string
+          parent_id: string | null
+          position: number
+        }
+        ComputedFields: never
+        Insert: {
+          archived_at?: string | null
+          created_at?: string
+          icon?: string | null
+          id?: string
+          kind: string
+          ledger_id: string
+          name: string
+          parent_id?: string | null
+          position?: number
+        }
+        Update: {
+          archived_at?: string | null
+          created_at?: string
+          icon?: string | null
+          id?: string
+          kind?: string
+          ledger_id?: string
+          name?: string
+          parent_id?: string | null
+          position?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "categories_ledger_id_fkey"
+            columns: ["ledger_id"]
+            isOneToOne: false
+            referencedRelation: "ledgers"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "categories_parent_id_fkey"
+            columns: ["parent_id"]
+            isOneToOne: false
+            referencedRelation: "categories"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      goals: {
+        Row: {
+          achieved_at: string | null
+          archived_at: string | null
+          created_at: string
+          deadline: string | null
+          icon: string | null
+          id: string
+          kind: string
+          ledger_id: string
+          monthly_plan: number | null
+          name: string
+          position: number
+          target_amount: number | null
+        }
+        ComputedFields: never
+        Insert: {
+          achieved_at?: string | null
+          archived_at?: string | null
+          created_at?: string
+          deadline?: string | null
+          icon?: string | null
+          id?: string
+          kind?: string
+          ledger_id: string
+          monthly_plan?: number | null
+          name: string
+          position?: number
+          target_amount?: number | null
+        }
+        Update: {
+          achieved_at?: string | null
+          archived_at?: string | null
+          created_at?: string
+          deadline?: string | null
+          icon?: string | null
+          id?: string
+          kind?: string
+          ledger_id?: string
+          monthly_plan?: number | null
+          name?: string
+          position?: number
+          target_amount?: number | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "goals_ledger_id_fkey"
+            columns: ["ledger_id"]
+            isOneToOne: false
+            referencedRelation: "ledgers"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      house_costs: {
+        Row: {
+          amount: number
+          calc: string
+          goal_id: string
+          id: string
+          label: string
+          ledger_id: string
+          position: number
+          rate_pct: number | null
+        }
+        ComputedFields: never
+        Insert: {
+          amount: number
+          calc?: string
+          goal_id: string
+          id?: string
+          label: string
+          ledger_id: string
+          position?: number
+          rate_pct?: number | null
+        }
+        Update: {
+          amount?: number
+          calc?: string
+          goal_id?: string
+          id?: string
+          label?: string
+          ledger_id?: string
+          position?: number
+          rate_pct?: number | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "house_costs_goal_id_fkey"
+            columns: ["goal_id"]
+            isOneToOne: false
+            referencedRelation: "goals"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "house_costs_ledger_id_fkey"
+            columns: ["ledger_id"]
+            isOneToOne: false
+            referencedRelation: "ledgers"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      house_details: {
+        Row: {
+          down_payment_pct: number
+          goal_id: string
+          ledger_id: string
+          loan_rate: number
+          loan_years: number
+          purchase_price: number
+        }
+        ComputedFields: never
+        Insert: {
+          down_payment_pct?: number
+          goal_id: string
+          ledger_id: string
+          loan_rate?: number
+          loan_years?: number
+          purchase_price: number
+        }
+        Update: {
+          down_payment_pct?: number
+          goal_id?: string
+          ledger_id?: string
+          loan_rate?: number
+          loan_years?: number
+          purchase_price?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "house_details_goal_id_fkey"
+            columns: ["goal_id"]
+            isOneToOne: true
+            referencedRelation: "goals"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "house_details_ledger_id_fkey"
+            columns: ["ledger_id"]
+            isOneToOne: false
+            referencedRelation: "ledgers"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       invites: {
         Row: {
           code: string
-          created_by: string | null
-          note: string | null
           created_at: string
+          created_by: string | null
           expires_at: string
-          used_by: string | null
+          note: string | null
           used_at: string | null
+          used_by: string | null
         }
+        ComputedFields: never
         Insert: {
           code: string
-          created_by?: string | null
-          note?: string | null
           created_at?: string
+          created_by?: string | null
           expires_at?: string
-          used_by?: string | null
+          note?: string | null
           used_at?: string | null
+          used_by?: string | null
         }
         Update: {
           code?: string
+          created_at?: string
           created_by?: string | null
-          note?: string | null
-          created_at?: string
           expires_at?: string
-          used_by?: string | null
+          note?: string | null
           used_at?: string | null
-        }
-        Relationships: []
-      }
-      ledgers: {
-        Row: {
-          id: string
-          name: string
-          month_start_day: number
-          created_at: string
-        }
-        Insert: {
-          id?: string
-          name?: string
-          month_start_day?: number
-          created_at?: string
-        }
-        Update: {
-          id?: string
-          name?: string
-          month_start_day?: number
-          created_at?: string
+          used_by?: string | null
         }
         Relationships: []
       }
       ledger_members: {
         Row: {
+          created_at: string
           ledger_id: string
-          user_id: string
           role: string
-          created_at: string
-        }
-        Insert: {
-          ledger_id: string
           user_id: string
-          role?: string
+        }
+        ComputedFields: never
+        Insert: {
           created_at?: string
+          ledger_id: string
+          role?: string
+          user_id: string
         }
         Update: {
+          created_at?: string
           ledger_id?: string
+          role?: string
           user_id?: string
-          role?: string
-          created_at?: string
         }
-        Relationships: []
+        Relationships: [
+          {
+            foreignKeyName: "ledger_members_ledger_id_fkey"
+            columns: ["ledger_id"]
+            isOneToOne: false
+            referencedRelation: "ledgers"
+            referencedColumns: ["id"]
+          },
+        ]
       }
-      categories: {
+      ledgers: {
         Row: {
-          id: string
-          ledger_id: string
-          parent_id: string | null
-          kind: string
-          name: string
-          icon: string | null
-          position: number
-          archived_at: string | null
           created_at: string
-        }
-        Insert: {
-          id?: string
-          ledger_id: string
-          parent_id?: string | null
-          kind: string
+          id: string
+          month_start_day: number
           name: string
-          icon?: string | null
-          position?: number
-          archived_at?: string | null
-          created_at?: string
         }
-        Update: {
+        ComputedFields: never
+        Insert: {
+          created_at?: string
           id?: string
-          ledger_id?: string
-          parent_id?: string | null
-          kind?: string
+          month_start_day?: number
           name?: string
-          icon?: string | null
-          position?: number
-          archived_at?: string | null
-          created_at?: string
-        }
-        Relationships: []
-      }
-      budgets: {
-        Row: {
-          id: string
-          ledger_id: string
-          category_id: string
-          amount: number
-          valid_from: string
-          created_at: string
-        }
-        Insert: {
-          id?: string
-          ledger_id: string
-          category_id: string
-          amount: number
-          valid_from: string
-          created_at?: string
         }
         Update: {
-          id?: string
-          ledger_id?: string
-          category_id?: string
-          amount?: number
-          valid_from?: string
           created_at?: string
-        }
-        Relationships: []
-      }
-      accounts: {
-        Row: {
-          id: string
-          ledger_id: string
-          kind: string
-          name: string
-          opening_balance: number
-          opening_date: string
-          is_default: boolean
-          archived_at: string | null
-          created_at: string
-        }
-        Insert: {
           id?: string
-          ledger_id: string
-          kind: string
-          name: string
-          opening_balance?: number
-          opening_date?: string
-          is_default?: boolean
-          archived_at?: string | null
-          created_at?: string
-        }
-        Update: {
-          id?: string
-          ledger_id?: string
-          kind?: string
+          month_start_day?: number
           name?: string
-          opening_balance?: number
-          opening_date?: string
-          is_default?: boolean
-          archived_at?: string | null
-          created_at?: string
-        }
-        Relationships: []
-      }
-      savings_assets: {
-        Row: {
-          id: string
-          ledger_id: string
-          kind: string
-          name: string
-          maturity_date: string | null
-          note: string | null
-          archived_at: string | null
-          created_at: string
-        }
-        Insert: {
-          id?: string
-          ledger_id: string
-          kind: string
-          name: string
-          maturity_date?: string | null
-          note?: string | null
-          archived_at?: string | null
-          created_at?: string
-        }
-        Update: {
-          id?: string
-          ledger_id?: string
-          kind?: string
-          name?: string
-          maturity_date?: string | null
-          note?: string | null
-          archived_at?: string | null
-          created_at?: string
-        }
-        Relationships: []
-      }
-      goals: {
-        Row: {
-          id: string
-          ledger_id: string
-          kind: string
-          name: string
-          icon: string | null
-          target_amount: number | null
-          deadline: string | null
-          monthly_plan: number | null
-          position: number
-          achieved_at: string | null
-          archived_at: string | null
-          created_at: string
-        }
-        Insert: {
-          id?: string
-          ledger_id: string
-          kind?: string
-          name: string
-          icon?: string | null
-          target_amount?: number | null
-          deadline?: string | null
-          monthly_plan?: number | null
-          position?: number
-          achieved_at?: string | null
-          archived_at?: string | null
-          created_at?: string
-        }
-        Update: {
-          id?: string
-          ledger_id?: string
-          kind?: string
-          name?: string
-          icon?: string | null
-          target_amount?: number | null
-          deadline?: string | null
-          monthly_plan?: number | null
-          position?: number
-          achieved_at?: string | null
-          archived_at?: string | null
-          created_at?: string
-        }
-        Relationships: []
-      }
-      house_details: {
-        Row: {
-          goal_id: string
-          ledger_id: string
-          purchase_price: number
-          down_payment_pct: number
-          loan_years: number
-          loan_rate: number
-        }
-        Insert: {
-          goal_id: string
-          ledger_id: string
-          purchase_price: number
-          down_payment_pct?: number
-          loan_years?: number
-          loan_rate?: number
-        }
-        Update: {
-          goal_id?: string
-          ledger_id?: string
-          purchase_price?: number
-          down_payment_pct?: number
-          loan_years?: number
-          loan_rate?: number
-        }
-        Relationships: []
-      }
-      house_costs: {
-        Row: {
-          id: string
-          goal_id: string
-          ledger_id: string
-          label: string
-          amount: number
-          calc: string
-          rate_pct: number | null
-          position: number
-        }
-        Insert: {
-          id?: string
-          goal_id: string
-          ledger_id: string
-          label: string
-          amount: number
-          calc?: string
-          rate_pct?: number | null
-          position?: number
-        }
-        Update: {
-          id?: string
-          goal_id?: string
-          ledger_id?: string
-          label?: string
-          amount?: number
-          calc?: string
-          rate_pct?: number | null
-          position?: number
-        }
-        Relationships: []
-      }
-      recurring_items: {
-        Row: {
-          id: string
-          ledger_id: string
-          kind: string
-          name: string
-          category_id: string | null
-          account_id: string | null
-          day_of_month: number
-          starts_on: string
-          ends_on: string | null
-          created_at: string
-        }
-        Insert: {
-          id?: string
-          ledger_id: string
-          kind: string
-          name: string
-          category_id?: string | null
-          account_id?: string | null
-          day_of_month: number
-          starts_on?: string
-          ends_on?: string | null
-          created_at?: string
-        }
-        Update: {
-          id?: string
-          ledger_id?: string
-          kind?: string
-          name?: string
-          category_id?: string | null
-          account_id?: string | null
-          day_of_month?: number
-          starts_on?: string
-          ends_on?: string | null
-          created_at?: string
-        }
-        Relationships: []
-      }
-      recurring_amounts: {
-        Row: {
-          id: string
-          recurring_id: string
-          ledger_id: string
-          amount: number
-          valid_from: string
-        }
-        Insert: {
-          id?: string
-          recurring_id: string
-          ledger_id: string
-          amount: number
-          valid_from: string
-        }
-        Update: {
-          id?: string
-          recurring_id?: string
-          ledger_id?: string
-          amount?: number
-          valid_from?: string
-        }
-        Relationships: []
-      }
-      recurring_skips: {
-        Row: {
-          recurring_id: string
-          ledger_id: string
-          month: string
-        }
-        Insert: {
-          recurring_id: string
-          ledger_id: string
-          month: string
-        }
-        Update: {
-          recurring_id?: string
-          ledger_id?: string
-          month?: string
-        }
-        Relationships: []
-      }
-      transactions: {
-        Row: {
-          id: string
-          ledger_id: string
-          kind: string
-          occurred_on: string
-          amount: number
-          principal: number | null
-          signed_amount: number | null
-          category_id: string | null
-          account_id: string | null
-          asset_id: string | null
-          goal_id: string | null
-          to_goal_id: string | null
-          note: string | null
-          created_by: string | null
-          created_at: string
-        }
-        Insert: {
-          id?: string
-          ledger_id: string
-          kind: string
-          occurred_on?: string
-          amount: number
-          principal?: number | null
-          signed_amount?: number | null
-          category_id?: string | null
-          account_id?: string | null
-          asset_id?: string | null
-          goal_id?: string | null
-          to_goal_id?: string | null
-          note?: string | null
-          created_by?: string | null
-          created_at?: string
-        }
-        Update: {
-          id?: string
-          ledger_id?: string
-          kind?: string
-          occurred_on?: string
-          amount?: number
-          principal?: number | null
-          signed_amount?: number | null
-          category_id?: string | null
-          account_id?: string | null
-          asset_id?: string | null
-          goal_id?: string | null
-          to_goal_id?: string | null
-          note?: string | null
-          created_by?: string | null
-          created_at?: string
         }
         Relationships: []
       }
       net_worth_snapshots: {
         Row: {
+          created_at: string
+          free_amount: number
           ledger_id: string
           month: string
-          free_amount: number
           saved_amount: number
-          created_at: string
         }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          free_amount: number
+          ledger_id: string
+          month: string
+          saved_amount: number
+        }
+        Update: {
+          created_at?: string
+          free_amount?: number
+          ledger_id?: string
+          month?: string
+          saved_amount?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "net_worth_snapshots_ledger_id_fkey"
+            columns: ["ledger_id"]
+            isOneToOne: false
+            referencedRelation: "ledgers"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      profiles: {
+        Row: {
+          accent_dark: string
+          accent_light: string
+          created_at: string
+          daily_reminder_time: string
+          email: string | null
+          full_name: string | null
+          id: string
+          is_admin: boolean
+          notify_budget: boolean
+          notify_daily: boolean
+          notify_goal_behind: boolean
+          notify_goal_milestone: boolean
+          notify_monthly_summary: boolean
+          theme: string
+        }
+        ComputedFields: never
+        Insert: {
+          accent_dark?: string
+          accent_light?: string
+          created_at?: string
+          daily_reminder_time?: string
+          email?: string | null
+          full_name?: string | null
+          id: string
+          is_admin?: boolean
+          notify_budget?: boolean
+          notify_daily?: boolean
+          notify_goal_behind?: boolean
+          notify_goal_milestone?: boolean
+          notify_monthly_summary?: boolean
+          theme?: string
+        }
+        Update: {
+          accent_dark?: string
+          accent_light?: string
+          created_at?: string
+          daily_reminder_time?: string
+          email?: string | null
+          full_name?: string | null
+          id?: string
+          is_admin?: boolean
+          notify_budget?: boolean
+          notify_daily?: boolean
+          notify_goal_behind?: boolean
+          notify_goal_milestone?: boolean
+          notify_monthly_summary?: boolean
+          theme?: string
+        }
+        Relationships: []
+      }
+      recurring_amounts: {
+        Row: {
+          amount: number
+          id: string
+          ledger_id: string
+          recurring_id: string
+          valid_from: string
+        }
+        ComputedFields: never
+        Insert: {
+          amount: number
+          id?: string
+          ledger_id: string
+          recurring_id: string
+          valid_from: string
+        }
+        Update: {
+          amount?: number
+          id?: string
+          ledger_id?: string
+          recurring_id?: string
+          valid_from?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "recurring_amounts_ledger_id_fkey"
+            columns: ["ledger_id"]
+            isOneToOne: false
+            referencedRelation: "ledgers"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "recurring_amounts_recurring_id_fkey"
+            columns: ["recurring_id"]
+            isOneToOne: false
+            referencedRelation: "recurring_items"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      recurring_items: {
+        Row: {
+          account_id: string | null
+          category_id: string | null
+          created_at: string
+          day_of_month: number
+          ends_on: string | null
+          id: string
+          kind: string
+          ledger_id: string
+          name: string
+          starts_on: string
+        }
+        ComputedFields: never
+        Insert: {
+          account_id?: string | null
+          category_id?: string | null
+          created_at?: string
+          day_of_month: number
+          ends_on?: string | null
+          id?: string
+          kind: string
+          ledger_id: string
+          name: string
+          starts_on?: string
+        }
+        Update: {
+          account_id?: string | null
+          category_id?: string | null
+          created_at?: string
+          day_of_month?: number
+          ends_on?: string | null
+          id?: string
+          kind?: string
+          ledger_id?: string
+          name?: string
+          starts_on?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "recurring_items_account_id_fkey"
+            columns: ["account_id"]
+            isOneToOne: false
+            referencedRelation: "accounts"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "recurring_items_category_id_fkey"
+            columns: ["category_id"]
+            isOneToOne: false
+            referencedRelation: "categories"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "recurring_items_ledger_id_fkey"
+            columns: ["ledger_id"]
+            isOneToOne: false
+            referencedRelation: "ledgers"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      recurring_skips: {
+        Row: {
+          ledger_id: string
+          month: string
+          recurring_id: string
+        }
+        ComputedFields: never
         Insert: {
           ledger_id: string
           month: string
-          free_amount: number
-          saved_amount: number
-          created_at?: string
+          recurring_id: string
         }
         Update: {
           ledger_id?: string
           month?: string
-          free_amount?: number
-          saved_amount?: number
-          created_at?: string
+          recurring_id?: string
         }
-        Relationships: []
+        Relationships: [
+          {
+            foreignKeyName: "recurring_skips_ledger_id_fkey"
+            columns: ["ledger_id"]
+            isOneToOne: false
+            referencedRelation: "ledgers"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "recurring_skips_recurring_id_fkey"
+            columns: ["recurring_id"]
+            isOneToOne: false
+            referencedRelation: "recurring_items"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      savings_assets: {
+        Row: {
+          archived_at: string | null
+          created_at: string
+          id: string
+          kind: string
+          ledger_id: string
+          maturity_date: string | null
+          name: string
+          note: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          archived_at?: string | null
+          created_at?: string
+          id?: string
+          kind: string
+          ledger_id: string
+          maturity_date?: string | null
+          name: string
+          note?: string | null
+        }
+        Update: {
+          archived_at?: string | null
+          created_at?: string
+          id?: string
+          kind?: string
+          ledger_id?: string
+          maturity_date?: string | null
+          name?: string
+          note?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "savings_assets_ledger_id_fkey"
+            columns: ["ledger_id"]
+            isOneToOne: false
+            referencedRelation: "ledgers"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      transactions: {
+        Row: {
+          account_id: string | null
+          amount: number
+          asset_id: string | null
+          category_id: string | null
+          created_at: string
+          created_by: string | null
+          goal_id: string | null
+          id: string
+          kind: string
+          ledger_id: string
+          note: string | null
+          occurred_on: string
+          principal: number | null
+          signed_amount: number | null
+          to_goal_id: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          account_id?: string | null
+          amount: number
+          asset_id?: string | null
+          category_id?: string | null
+          created_at?: string
+          created_by?: string | null
+          goal_id?: string | null
+          id?: string
+          kind: string
+          ledger_id: string
+          note?: string | null
+          occurred_on?: string
+          principal?: number | null
+          signed_amount?: number | null
+          to_goal_id?: string | null
+        }
+        Update: {
+          account_id?: string | null
+          amount?: number
+          asset_id?: string | null
+          category_id?: string | null
+          created_at?: string
+          created_by?: string | null
+          goal_id?: string | null
+          id?: string
+          kind?: string
+          ledger_id?: string
+          note?: string | null
+          occurred_on?: string
+          principal?: number | null
+          signed_amount?: number | null
+          to_goal_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "transactions_account_id_fkey"
+            columns: ["account_id"]
+            isOneToOne: false
+            referencedRelation: "accounts"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "transactions_asset_id_fkey"
+            columns: ["asset_id"]
+            isOneToOne: false
+            referencedRelation: "savings_assets"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "transactions_category_id_fkey"
+            columns: ["category_id"]
+            isOneToOne: false
+            referencedRelation: "categories"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "transactions_goal_id_fkey"
+            columns: ["goal_id"]
+            isOneToOne: false
+            referencedRelation: "goals"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "transactions_ledger_id_fkey"
+            columns: ["ledger_id"]
+            isOneToOne: false
+            referencedRelation: "ledgers"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "transactions_to_goal_id_fkey"
+            columns: ["to_goal_id"]
+            isOneToOne: false
+            referencedRelation: "goals"
+            referencedColumns: ["id"]
+          },
+        ]
       }
     }
     Views: {
@@ -531,48 +751,69 @@ export type Database = {
     Functions: {
       account_balances: {
         Args: { p_ledger_id: string; p_on?: string }
-        Returns: { account_id: string; name: string; kind: string; balance: number }[]
+        Returns: {
+          account_id: string
+          balance: number
+          kind: string
+          name: string
+        }[]
       }
       asset_balances: {
         Args: { p_ledger_id: string; p_on?: string }
         Returns: {
           asset_id: string
-          name: string
-          kind: string
-          maturity_date: string
           balance: number
           earned: number
+          kind: string
+          maturity_date: string
+          name: string
         }[]
       }
       create_invite: { Args: { p_note?: string }; Returns: string }
       goal_balances: {
         Args: { p_ledger_id: string }
-        Returns: { goal_id: string; balance: number }[]
+        Returns: {
+          balance: number
+          goal_id: string
+        }[]
       }
       goal_targets: {
         Args: { p_ledger_id: string }
-        Returns: { goal_id: string; target: number }[]
-      }
-      invite_is_valid: { Args: { p_code: string }; Returns: boolean }
-      is_admin: { Args: never; Returns: boolean }
-      is_ledger_member: { Args: { p_ledger_id: string }; Returns: boolean }
-      my_ledgers: {
-        Args: never
-        Returns: { ledger_id: string; name: string; role: string; month_start_day: number }[]
-      }
-      period_start: { Args: { p_day: string; p_start_day: number }; Returns: string }
-      recurring_occurrences: {
-        Args: { p_ledger_id: string; p_from: string; p_to: string }
         Returns: {
-          recurring_id: string
-          kind: string
-          name: string
-          category_id: string
-          account_id: string
-          occurs_on: string
-          amount: number
+          goal_id: string
+          target: number
         }[]
       }
+      invite_is_valid: { Args: { p_code: string }; Returns: boolean }
+      is_admin: { Args: Record<PropertyKey, never>; Returns: boolean }
+      is_ledger_member: { Args: { p_ledger_id: string }; Returns: boolean }
+      my_ledgers: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          ledger_id: string
+          month_start_day: number
+          name: string
+          role: string
+        }[]
+      }
+      new_invite_code: { Args: Record<PropertyKey, never>; Returns: string }
+      period_start: {
+        Args: { p_day: string; p_start_day: number }
+        Returns: string
+      }
+      recurring_occurrences: {
+        Args: { p_from: string; p_ledger_id: string; p_to: string }
+        Returns: {
+          account_id: string
+          amount: number
+          category_id: string
+          kind: string
+          name: string
+          occurs_on: string
+          recurring_id: string
+        }[]
+      }
+      seed_ledger: { Args: { p_ledger_id: string }; Returns: undefined }
     }
     Enums: {
       [_ in never]: never
@@ -582,3 +823,126 @@ export type Database = {
     }
   }
 }
+
+type DatabaseWithoutInternals = Omit<Database, "__InternalSupabase">
+
+type DefaultSchema = DatabaseWithoutInternals[Extract<keyof Database, "public">]
+
+export type Tables<
+  DefaultSchemaTableNameOrOptions extends
+    | keyof (DefaultSchema["Tables"] & DefaultSchema["Views"])
+    | { schema: keyof DatabaseWithoutInternals },
+  TableName extends (DefaultSchemaTableNameOrOptions extends {
+    schema: keyof DatabaseWithoutInternals
+  }
+    ? keyof (DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"] &
+        DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Views"])
+    : never) = never,
+> = DefaultSchemaTableNameOrOptions extends {
+  schema: keyof DatabaseWithoutInternals
+}
+  ? (DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"] &
+      DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Views"])[TableName] extends {
+      Row: infer R
+    }
+    ? R
+    : never
+  : DefaultSchemaTableNameOrOptions extends keyof (DefaultSchema["Tables"] &
+        DefaultSchema["Views"])
+    ? (DefaultSchema["Tables"] &
+        DefaultSchema["Views"])[DefaultSchemaTableNameOrOptions] extends {
+        Row: infer R
+      }
+      ? R
+      : never
+    : never
+
+export type TablesInsert<
+  DefaultSchemaTableNameOrOptions extends
+    | keyof DefaultSchema["Tables"]
+    | { schema: keyof DatabaseWithoutInternals },
+  TableName extends (DefaultSchemaTableNameOrOptions extends {
+    schema: keyof DatabaseWithoutInternals
+  }
+    ? keyof DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"]
+    : never) = never,
+> = DefaultSchemaTableNameOrOptions extends {
+  schema: keyof DatabaseWithoutInternals
+}
+  ? DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"][TableName] extends {
+      Insert: infer I
+    }
+    ? I
+    : never
+  : DefaultSchemaTableNameOrOptions extends keyof DefaultSchema["Tables"]
+    ? DefaultSchema["Tables"][DefaultSchemaTableNameOrOptions] extends {
+        Insert: infer I
+      }
+      ? I
+      : never
+    : never
+
+export type TablesUpdate<
+  DefaultSchemaTableNameOrOptions extends
+    | keyof DefaultSchema["Tables"]
+    | { schema: keyof DatabaseWithoutInternals },
+  TableName extends (DefaultSchemaTableNameOrOptions extends {
+    schema: keyof DatabaseWithoutInternals
+  }
+    ? keyof DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"]
+    : never) = never,
+> = DefaultSchemaTableNameOrOptions extends {
+  schema: keyof DatabaseWithoutInternals
+}
+  ? DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"][TableName] extends {
+      Update: infer U
+    }
+    ? U
+    : never
+  : DefaultSchemaTableNameOrOptions extends keyof DefaultSchema["Tables"]
+    ? DefaultSchema["Tables"][DefaultSchemaTableNameOrOptions] extends {
+        Update: infer U
+      }
+      ? U
+      : never
+    : never
+
+export type Enums<
+  DefaultSchemaEnumNameOrOptions extends
+    | keyof DefaultSchema["Enums"]
+    | { schema: keyof DatabaseWithoutInternals },
+  EnumName extends (DefaultSchemaEnumNameOrOptions extends {
+    schema: keyof DatabaseWithoutInternals
+  }
+    ? keyof DatabaseWithoutInternals[DefaultSchemaEnumNameOrOptions["schema"]]["Enums"]
+    : never) = never,
+> = DefaultSchemaEnumNameOrOptions extends {
+  schema: keyof DatabaseWithoutInternals
+}
+  ? DatabaseWithoutInternals[DefaultSchemaEnumNameOrOptions["schema"]]["Enums"][EnumName]
+  : DefaultSchemaEnumNameOrOptions extends keyof DefaultSchema["Enums"]
+    ? DefaultSchema["Enums"][DefaultSchemaEnumNameOrOptions]
+    : never
+
+export type CompositeTypes<
+  PublicCompositeTypeNameOrOptions extends
+    | keyof DefaultSchema["CompositeTypes"]
+    | { schema: keyof DatabaseWithoutInternals },
+  CompositeTypeName extends (PublicCompositeTypeNameOrOptions extends {
+    schema: keyof DatabaseWithoutInternals
+  }
+    ? keyof DatabaseWithoutInternals[PublicCompositeTypeNameOrOptions["schema"]]["CompositeTypes"]
+    : never) = never,
+> = PublicCompositeTypeNameOrOptions extends {
+  schema: keyof DatabaseWithoutInternals
+}
+  ? DatabaseWithoutInternals[PublicCompositeTypeNameOrOptions["schema"]]["CompositeTypes"][CompositeTypeName]
+  : PublicCompositeTypeNameOrOptions extends keyof DefaultSchema["CompositeTypes"]
+    ? DefaultSchema["CompositeTypes"][PublicCompositeTypeNameOrOptions]
+    : never
+
+export const Constants = {
+  public: {
+    Enums: {},
+  },
+} as const

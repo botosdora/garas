@@ -42,20 +42,22 @@ szakszavak nélkül magyarázz, és amit lehet, csináld meg helyette.
   `ledgers.month_start_day`, `period_start()`.
 - Regisztráció: `handle_new_user` ellenőrzi a meghívókódot, létrehozza a profilt,
   a kasszát és a kezdő kategóriákat (`seed_ledger`).
-- A 0001 migráció helyi Postgresen tesztelve, **élesen még nincs lefuttatva**.
+- A 0001 migráció **élesen lefuttatva** (2026-12-04); a `src/lib/database.types.ts` generált.
 
 ## Állapot és következő lépések
 
-1. **Adatbázis – még nincs kész.** A felhőkörnyezet Supabase-változói
-   (`SUPABASE_PROJECT_REF`, `NEXT_PUBLIC_SUBAPABASE_URL`, kulcsok) jelenleg a
-   **Kutyabajom** projektre mutatnak (`imjqichlseinyxffwtpr`), a hozzáférési token pedig a
-   Garas projekthez (`eujnngiimzbbvvzjnrfe`) nem fér hozzá. **Ne futtasd a migrációt, amíg
-   `SUPABASE_PROJECT_REF` nem `eujnngiimzbbvvzjnrfe`!** Ha jó: `npm run db:migrate`,
-   `npm run db:types` (a `src/lib/database.types.ts` most kézzel írt, ideiglenes).
-2. Az első admin: a felhasználó regisztrációjához SQL-lel kell egy meghívókód
-   (`insert into public.invites (code) values (public.new_invite_code())` a service
-   jogosultsággal), majd `update public.profiles set is_admin = true where email = ...`.
-   A regisztráció linkje kitöltheti a kódot: `/regisztracio?kod=XXXXXXXX`.
+1. **Adatbázis – kész.** A „garas” felhőkörnyezet a Garas projektre mutat
+   (`SUPABASE_PROJECT_REF=eujnngiimzbbvvzjnrfe`). Migráció: `npm run db:migrate`, típusok:
+   `npm run db:types`.
+2. Első admin: meghívókód elkészült („első admin” megjegyzéssel). Ha a felhasználó
+   regisztrált: `update public.profiles set is_admin = true where email = ...`
+   (a Management API-n, `/v1/projects/{ref}/database/query`). Regisztrációs link:
+   `/regisztracio?kod=XXXXXXXX`.
+   **Auth beállítás még hátravan:** a tokennek nincs `project_admin_write` joga, így a
+   Site URL, a Redirect URL-ek (`<vercel cím>/**`, `http://localhost:3000/**`) és a magyar
+   e-mail sablonok (megerősítés, jelszó-visszaállítás; `{{ .ConfirmationURL }}` linkkel,
+   ami a `/auth/callback`-re visz) még nincsenek beállítva. Most a Site URL
+   `http://localhost:3000`. Ha megvan a jog: `npm run auth:config -- <vercel cím>`.
 3. Kész: téma (világos/sötét/rendszer, kiemelő szín témánként, `globals.css` változók),
    belépés, regisztráció meghívókóddal, elfelejtett jelszó (`/auth/callback`,
    `/auth/uj-jelszo`), alsó menü, **főoldal** valós számításokkal (`src/lib/overview.ts`),
