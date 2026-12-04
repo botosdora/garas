@@ -88,8 +88,13 @@ szakszavak nélkül magyarázz, és amit lehet, csináld meg helyette.
    **Ingyenes Supabase-csomag:** a naplók takarítása `private.cleanup()` naponta 3:17-kor
    (`notification_log` 60 nap, kivéve a `goal:` kulcsokat; `cron.job_run_details` 3 nap) –
    új háttérfeladatnál is ügyelj a tárhelyre. PWA: `src/app/manifest.ts`, `public/sw.js`,
-   ideiglenes ikonok a `public/icons`-ban (a logóval cserélendők).
-5. Következik: logó (és vele az ikonok); a Kiadásokon a keresés (a vázlaton van) és a keretek külön nézete;
+   ikonok a `public/icons`-ban.
+   **A Vercel-kulcsokat a felhasználó még nem írta be** (VAPID_PUBLIC_KEY, VAPID_PRIVATE_KEY,
+   PUSH_SECRET); amíg nincsenek, az értesítések nem mennek ki.
+5. **Logó: „lyukas garas”** – érme négyszögletes lyukkal (`src/components/Logo.tsx`: `Coin`,
+   `Logo`; az érme színe `--logo-coin`: világosban tinta, sötétben neon, fekete kártyán
+   `onDark`). Ikonok: neon érme fekete alapon.
+6. Következik: a Kiadásokon a keresés (a vázlaton van) és a keretek külön nézete;
    adatmentés (export).
 
 Megjegyzések:

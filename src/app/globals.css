@@ -25,6 +25,7 @@
   --warn: #8a4b00;
   --danger: #b42318;
   --accent: var(--accent-light);
+  --logo-coin: var(--ink);
   color-scheme: light;
 }
 
@@ -43,6 +44,7 @@
   --warn: #f5b454;
   --danger: #ff8a80;
   --accent: var(--accent-dark);
+  --logo-coin: var(--neon);
   color-scheme: dark;
 }
 
@@ -62,6 +64,7 @@
     --warn: #f5b454;
     --danger: #ff8a80;
     --accent: var(--accent-dark);
+    --logo-coin: var(--neon);
     color-scheme: dark;
   }
 }
