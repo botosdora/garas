@@ -1,6 +1,7 @@
 import "server-only";
 import { createClient } from "@/lib/supabase/server";
 import { periodFor, todayIso } from "@/lib/dates";
+import { recentMonthEnds } from "@/lib/wealth";
 
 // A főoldal számai egy lekérdezés-csomagból.
 
@@ -54,15 +55,11 @@ export async function loadOverview(ledgerId: string, startDay: number) {
       .order("position"),
     supabase.rpc("goal_balances", { p_ledger_id: ledgerId }),
     supabase.rpc("goal_targets", { p_ledger_id: ledgerId }),
-    supabase
-      .from("net_worth_snapshots")
-      .select("month, free_amount, saved_amount")
-      .eq("ledger_id", ledgerId)
-      .order("month", { ascending: false })
-      .limit(5),
+    // A görbe pontjai: az előző hónapok végi vagyon, a tételekből visszaszámolva
+    recentMonthEnds(ledgerId, startDay, 4),
   ]);
 
-  const firstError = [txRes, recRes, catRes, budRes, accRes, assetRes, goalRes, gbRes, gtRes, snapRes].find(
+  const firstError = [txRes, recRes, catRes, budRes, accRes, assetRes, goalRes, gbRes, gtRes].find(
     (r) => r.error,
   )?.error;
   if (firstError) throw new Error(firstError.message);
@@ -155,10 +152,7 @@ export async function loadOverview(ledgerId: string, startDay: number) {
   const free = accounts.reduce((s, a) => s + a.balance, 0);
   const savedTotal = assets.reduce((s, a) => s + a.balance, 0);
   const netWorth = free + savedTotal;
-  const snapshots = (snapRes.data ?? [])
-    .filter((s) => s.month < period.start)
-    .reverse()
-    .map((s) => ({ month: s.month, total: s.free_amount + s.saved_amount }));
+  const snapshots = snapRes;
   const previous = snapshots.at(-1)?.total ?? null;
 
   const ASSET_KIND: Record<string, string> = {

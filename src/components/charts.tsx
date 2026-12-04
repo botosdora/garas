@@ -108,17 +108,23 @@ export function BrickHouse({
   const line = { vectorEffect: "non-scaling-stroke" as const, strokeWidth: 1.5, stroke: "var(--faint)", strokeOpacity: 0.55 };
   return (
     <svg width={width} height={(width * 130) / 150} viewBox="0 0 150 130" role="img" aria-label={label}>
-      {/* kémény és tető */}
-      <polygon
-        points="104,18 116,18 116,32.2 104,25.1"
-        strokeLinejoin="round"
-        style={outline ? { fill: done ? "var(--accent)" : "none", ...line } : { fill: done ? "var(--accent)" : ghost }}
-      />
-      <path
-        d="M14 44 L75 8 L136 44 Z"
-        strokeLinejoin="round"
-        style={outline ? { fill: done ? "var(--accent)" : "none", ...line } : { fill: done ? "var(--accent)" : ghost }}
-      />
+      {/* kémény és tető egy formában, lekerekített sarkokkal (a vastag, azonos színű kontúr kerekít) */}
+      {outline ? (
+        <path
+          d="M16 44 L75 9 L104 26 L104 19 L116 19 L116 33 L134 44 Z"
+          strokeLinejoin="round"
+          style={{ fill: done ? "var(--accent)" : "none", ...line }}
+        />
+      ) : (
+        <g style={{ opacity: done ? 1 : 0.2 }}>
+          <path
+            d="M16 44 L75 9 L104 26 L104 19 L116 19 L116 33 L134 44 Z"
+            strokeLinejoin="round"
+            strokeWidth="5"
+            style={{ fill: "var(--accent)", stroke: "var(--accent)" }}
+          />
+        </g>
+      )}
       {bricks.map((b, i) => (
         <rect
           key={i}

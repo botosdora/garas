@@ -69,11 +69,14 @@ szakszavak nélkül magyarázz, és amit lehet, csináld meg helyette.
    átcsoportosítás, napló. Közös űrlapelemek: `src/components/forms.tsx` (`ActionForm` +
    szerveroldali művelet `{done, to}` válasszal). `/rogzites?tipus=felretetel&cel=…` előre
    kiválasztja a célt. **Szabály:** a számla nélküli félretétel (`account_id` null) egy eszköz
-   kezdő egyenlege, a havi számokból kimarad. A Vagyon még „Hamarosan” oldal.
+   kezdő egyenlege, a havi számokból kimarad. **Vagyon** (`src/lib/wealth.ts`, `vagyon/`):
+   teljes vagyon, görbe (fél év / 1 év / mind), megoszlás, számlák **egyeztetéssel**
+   (`adjustment` tétel, ezzel adható meg a kezdő egyenleg is), célok szerint. A görbe és a
+   főoldal kis görbéje a hónapvégi állapotot a tételekből számolja vissza
+   (`totalsOn`, `recentMonthEnds`), nem a `net_worth_snapshots`-ból.
    Élesen, valós adatbázissal fut; a regisztráció működik.
-4. Következik: vagyon → fiókom (rendszeres tételek,
-   kategóriák, keretek, kezdő egyenlegek, hónap kezdőnapja) → értesítések; a rögzítésben
-   még hiányzik az egyeztetés; a hitel-kalkulátor a rendszeres bevételekből számol (Fiókom); a Kiadásokon a keresés (a vázlaton van) és a
+4. Következik: fiókom (rendszeres tételek,
+   kategóriák, keretek, kezdő egyenlegek, hónap kezdőnapja) → értesítések; a hitel-kalkulátor a rendszeres bevételekből számol (Fiókom); a Kiadásokon a keresés (a vázlaton van) és a
    keretek külön nézete.
 
 Megjegyzések:

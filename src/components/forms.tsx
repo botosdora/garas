@@ -17,10 +17,12 @@ export function ActionForm({
   action,
   children,
   className = "flex flex-col gap-4",
+  onDone,
 }: {
   action: Action;
   children: React.ReactNode;
   className?: string;
+  onDone?: () => void;
 }) {
   const router = useRouter();
   const [state, formAction] = useActionState(action, {});
@@ -29,6 +31,8 @@ export function ActionForm({
     showToast(state.done);
     if (state.to) router.replace(state.to);
     else router.refresh();
+    onDone?.();
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- csak új válaszra fusson
   }, [state, router]);
   return (
     <form action={formAction} className={className}>
