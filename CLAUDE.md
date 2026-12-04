@@ -59,8 +59,12 @@ szakszavak nélkül magyarázz, és amit lehet, csináld meg helyette.
 3. Kész: téma (világos/sötét/rendszer, kiemelő szín témánként, `globals.css` változók),
    belépés, regisztráció meghívókóddal, elfelejtett jelszó (`/auth/callback`,
    `/auth/uj-jelszo`), alsó menü, **főoldal** valós számításokkal (`src/lib/overview.ts`),
-   **gyors rögzítés** (`/rogzites`: kiadás, bevétel, félretétel), Fiókom: megjelenés és
-   kijelentkezés. **Kiadások** (`src/lib/expenses.ts`, `kiadasok/ExpensesView.tsx`): hónapváltó
+   **gyors rögzítés** (`/rogzites`: kiadás, bevétel, félretétel), **Fiókom** (`src/lib/settings.ts`,
+   `fiokom/`): név, megjelenés, rendszeres bevételek/kiadások (`rendszeres/`: új, szerkesztés
+   „csak mostantól / minden hónapban” összeg-módosítással, e havi kihagyás, megszüntetés),
+   kategóriák és keretek (`kategoriak/`: fő- és alkategóriák, ikon, törlés = archiválás, keret
+   „csak mostantól / minden hónapra”), hónap kezdőnapja, jelszó, kijelentkezés. A kezdő
+   egyenlegek a Vagyon › Egyeztetésen és a Megtakarítások › + Új eszközön mennek. **Kiadások** (`src/lib/expenses.ts`, `kiadasok/ExpensesView.tsx`): hónapváltó
    (`?ho=` a pénzügyi hónap kezdete), „Rendszeres nélkül”, kördiagram lefúrással
    alkategóriákra, tételek naponként; tételre koppintva szerkesztés/törlés
    (`/rogzites?id=…&vissza=…`). **Megtakarítások** (`src/lib/savings.ts`, `megtakaritasok/`):
@@ -75,9 +79,9 @@ szakszavak nélkül magyarázz, és amit lehet, csináld meg helyette.
    főoldal kis görbéje a hónapvégi állapotot a tételekből számolja vissza
    (`totalsOn`, `recentMonthEnds`), nem a `net_worth_snapshots`-ból.
    Élesen, valós adatbázissal fut; a regisztráció működik.
-4. Következik: fiókom (rendszeres tételek,
-   kategóriák, keretek, kezdő egyenlegek, hónap kezdőnapja) → értesítések; a hitel-kalkulátor a rendszeres bevételekből számol (Fiókom); a Kiadásokon a keresés (a vázlaton van) és a
-   keretek külön nézete.
+4. Következik: értesítések (push, Edge Functions + pg_cron; a `profiles.notify_*` mezők
+   már megvannak); a Kiadásokon a keresés (a vázlaton van) és a keretek külön nézete;
+   adatmentés (export).
 
 Megjegyzések:
 - Töltés: `src/app/(app)/loading.tsx` és `src/app/rogzites/loading.tsx` vázakat mutat

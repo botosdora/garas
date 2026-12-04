@@ -1,22 +1,89 @@
 import type { Metadata } from "next";
-import { LogOut } from "lucide-react";
-import { PageHeader } from "@/components/PageHeader";
-import { getProfile } from "@/lib/session";
+import Link from "next/link";
+import { ChevronRight, LogOut } from "lucide-react";
+import { SubPageHeader } from "@/components/SubPageHeader";
+import { getProfile, requireLedger } from "@/lib/session";
+import { isActive, loadCategories, loadRecurring } from "@/lib/settings";
+import { formatNumber } from "@/lib/format";
 import { signOut } from "@/app/(auth)/actions";
 import { AppearanceForm } from "./AppearanceForm";
+import { MonthStartForm, NameForm } from "./FinanceForms";
 
 export const metadata: Metadata = { title: "Fiókom · Garas" };
 
+const row = "flex items-center gap-3 border-t border-line py-3 first:border-t-0";
+
 export default async function AccountPage() {
-  const profile = await getProfile();
+  const { ledger } = await requireLedger();
+  const [profile, recurring, cats] = await Promise.all([
+    getProfile(),
+    loadRecurring(ledger.ledger_id, ledger.month_start_day),
+    loadCategories(ledger.ledger_id, ledger.month_start_day),
+  ]);
+  const name = profile?.full_name || "";
+  const initial = (name || profile?.email || "?").trim().charAt(0).toUpperCase();
+  const active = recurring.filter((r) => isActive(r));
+  const inc = active.filter((r) => r.kind === "income");
+  const exp = active.filter((r) => r.kind === "expense");
+  const expenseCats = cats.nodes.filter((n) => n.kind === "expense");
+  const budgetCount =
+    expenseCats.filter((c) => c.budget).length + expenseCats.reduce((s, c) => s + c.subs.filter((x) => x.budget).length, 0);
+  const sum = (l: typeof active) => l.reduce((s, r) => s + r.amount, 0);
+
+  const money = [
+    {
+      href: "/fiokom/rendszeres",
+      title: "Rendszeres bevételek",
+      sub:
+        inc.length === 0
+          ? "Még nincs: pl. fizetés"
+          : inc.length === 1
+            ? `${inc[0].name} · ${formatNumber(inc[0].amount)} Ft · minden hó ${inc[0].day}.`
+            : `${inc.length} tétel · ${formatNumber(sum(inc))} Ft havonta`,
+    },
+    {
+      href: "/fiokom/rendszeres",
+      title: "Rendszeres kiadások",
+      sub: exp.length === 0 ? "Még nincs: pl. albérlet, előfizetések" : `${exp.length} tétel · ${formatNumber(sum(exp))} Ft havonta`,
+    },
+    {
+      href: "/fiokom/kategoriak",
+      title: "Kategóriák és keretek",
+      sub: `${expenseCats.length} kategória · ${budgetCount === 0 ? "még nincs keret" : `${budgetCount} kerettel`}`,
+    },
+    {
+      href: "/vagyon",
+      title: "Kezdő egyenlegek",
+      sub: "Folyószámla, pénztárca: Vagyon › Egyeztetés",
+    },
+    {
+      href: "/megtakaritasok",
+      title: "Meglévő megtakarítások",
+      sub: "Megtakarítások › Hol van a pénz? › + Új",
+    },
+  ];
+
   return (
     <>
-      <PageHeader title="Fiókom" />
-      <main className="flex flex-col gap-3.5 px-4 pt-2 pb-[110px]">
-        <section className="flex flex-col gap-1 rounded-[28px] border border-card-border bg-card p-5">
-          <span className="text-[17px] font-extrabold">{profile?.full_name || "Névtelen"}</span>
-          <span className="text-sm text-muted">{profile?.email}</span>
-        </section>
+      <SubPageHeader back="/" title="Fiókom" />
+      <main className="flex flex-col gap-3.5 px-4 pt-3 pb-[110px]">
+        <details className="group rounded-[28px] border border-hero-border bg-hero p-[18px] text-hero-ink">
+          <summary className="flex cursor-pointer list-none items-center gap-3.5">
+            <span className="flex size-14 flex-none items-center justify-center rounded-full bg-neon font-display text-[22px] font-bold text-neon-ink">
+              {initial}
+            </span>
+            <span className="flex min-w-0 flex-1 flex-col gap-0.5">
+              <span className="truncate text-[17px] font-extrabold">{name || "Névtelen"}</span>
+              <span className="truncate text-xs text-hero-muted">{ledger.name} · 1 tag</span>
+            </span>
+            <span className="flex h-[34px] items-center rounded-full bg-hero-track px-3 text-xs font-extrabold group-open:hidden">
+              Szerkesztés
+            </span>
+          </summary>
+          <div className="mt-4 rounded-2xl bg-card p-4 text-ink">
+            <NameForm name={name} />
+          </div>
+        </details>
 
         <section className="flex flex-col gap-3 rounded-[28px] border border-card-border bg-card p-5">
           <h2 className="text-[17px] font-extrabold">Megjelenés</h2>
@@ -27,23 +94,58 @@ export default async function AccountPage() {
           />
         </section>
 
-        <section className="flex flex-col gap-2 rounded-[28px] border border-card-border bg-card p-5">
-          <h2 className="text-[17px] font-extrabold">Hamarosan itt</h2>
+        <section className="flex flex-col rounded-[28px] border border-card-border bg-card px-[18px] pt-3 pb-1.5">
+          <h2 className="pb-1 text-[17px] font-extrabold">Pénzügyek</h2>
+          {money.map((m) => (
+            <Link key={m.title} href={m.href} className={row}>
+              <span className="flex min-w-0 flex-1 flex-col gap-0.5">
+                <span className="text-sm font-extrabold">{m.title}</span>
+                <span className="truncate text-xs text-muted">{m.sub}</span>
+              </span>
+              <ChevronRight aria-hidden size={18} className="text-faint" />
+            </Link>
+          ))}
+          <details className="group border-t border-line py-3">
+            <summary className="flex cursor-pointer list-none items-center gap-3">
+              <span className="flex min-w-0 flex-1 flex-col gap-0.5">
+                <span className="text-sm font-extrabold">Hónap kezdőnapja</span>
+                <span className="text-xs text-muted">Minden hónap {ledger.month_start_day}. napja</span>
+              </span>
+              <ChevronRight aria-hidden size={18} className="text-faint transition-transform group-open:rotate-90" />
+            </summary>
+            <div className="pt-3">
+              <MonthStartForm day={ledger.month_start_day} />
+            </div>
+          </details>
+        </section>
+
+        <section className="flex flex-col gap-1.5 rounded-[28px] border border-card-border bg-card p-5">
+          <h2 className="text-[17px] font-extrabold">Értesítések</h2>
           <p className="text-sm text-muted">
-            Rendszeres bevételek és kiadások, kategóriák, keretek, kezdő egyenlegek, a hónap kezdőnapja és az
-            értesítések.
+            Hamarosan: napi emlékeztető, keret 75% és 100%, havi összefoglaló, cél mérföldkövek.
           </p>
         </section>
 
-        <form action={signOut}>
-          <button
-            type="submit"
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-[20px] border-[1.5px] border-line text-sm font-extrabold"
-          >
-            <LogOut aria-hidden size={18} />
-            Kijelentkezés
-          </button>
-        </form>
+        <section className="flex flex-col rounded-[28px] border border-card-border bg-card px-[18px] pt-3 pb-3">
+          <h2 className="pb-1 text-[17px] font-extrabold">Fiók</h2>
+          <div className={`${row} justify-between text-sm`}>
+            <span className="font-extrabold">E-mail</span>
+            <span className="truncate text-muted">{profile?.email}</span>
+          </div>
+          <Link href="/auth/uj-jelszo" className={`${row} text-sm font-extrabold`}>
+            <span className="flex-1">Jelszó módosítása</span>
+            <ChevronRight aria-hidden size={18} className="text-faint" />
+          </Link>
+          <form action={signOut} className="pt-2">
+            <button
+              type="submit"
+              className="flex h-11 w-full items-center justify-center gap-2 rounded-full border-[1.5px] border-line text-sm font-extrabold text-danger"
+            >
+              <LogOut aria-hidden size={18} />
+              Kijelentkezés
+            </button>
+          </form>
+        </section>
       </main>
     </>
   );
