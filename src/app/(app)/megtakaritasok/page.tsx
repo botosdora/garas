@@ -224,7 +224,7 @@ function LogRow({ t }: { t: Log }) {
     title = `${t.opening ? "Kezdő egyenleg" : "Félretétel"} → ${t.asset ?? "?"}`;
     meta = `${formatShortDate(t.date)} · ${goal}`;
     amount = `+${formatNumber(t.amount)}`;
-    amountCls = "text-olive";
+    amountCls = "text-positive";
   } else if (t.kind === "withdrawal") {
     const gain = t.amount - (t.principal ?? t.amount);
     icon = <span className="flex size-9 flex-none items-center justify-center rounded-full bg-hero text-neon"><ArrowUp aria-hidden size={16} strokeWidth={2.6} /></span>;

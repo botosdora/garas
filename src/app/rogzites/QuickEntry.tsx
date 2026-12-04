@@ -343,7 +343,7 @@ export function QuickEntry({
         {message && (
           <p
             role={message.ok ? "status" : "alert"}
-            className={`absolute inset-x-0 -top-7 text-center text-sm font-bold ${message.ok ? "text-olive" : "text-danger"}`}
+            className={`absolute inset-x-0 -top-7 text-center text-sm font-bold ${message.ok ? "text-positive" : "text-danger"}`}
           >
             {message.text}
           </p>

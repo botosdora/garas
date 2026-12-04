@@ -6,7 +6,7 @@ import { ChartLine, CreditCard, House, Plus, WalletMinimal } from "lucide-react"
 
 const ITEMS = [
   { href: "/", label: "Főoldal", Icon: House },
-  { href: "/kiadasok", label: "Kiadások", Icon: CreditCard },
+  { href: "/kiadasok", label: "Tételek", Icon: CreditCard },
   null, // középen a „+” gomb
   { href: "/megtakaritasok", label: "Megtakarítás", Icon: WalletMinimal },
   { href: "/vagyon", label: "Vagyon", Icon: ChartLine },

@@ -135,7 +135,7 @@ export function Notifications({ vapidKey, prefs }: { vapidKey: string | null; pr
         ) : (
           <>
             <p className="flex items-center gap-2 text-sm font-bold">
-              <BellRing aria-hidden size={17} className="text-olive" /> Bekapcsolva ezen az eszközön
+              <BellRing aria-hidden size={17} className="text-positive" /> Bekapcsolva ezen az eszközön
             </p>
             <div className="flex gap-2">
               <button type="button" onClick={test} disabled={busy} className="h-10 flex-1 rounded-full bg-ink text-xs font-extrabold text-bg">

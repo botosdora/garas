@@ -67,7 +67,7 @@ function Group({ title, kind, items }: { title: string; kind: "bevetel" | "kiada
                       {i.skipped ? " · ebben a hónapban kihagyva" : ""}
                     </span>
                   </span>
-                  <span className={`text-sm font-extrabold whitespace-nowrap ${i.skipped ? "text-faint line-through" : kind === "bevetel" ? "text-olive" : ""}`}>
+                  <span className={`text-sm font-extrabold whitespace-nowrap ${i.skipped ? "text-faint line-through" : kind === "bevetel" ? "text-positive" : ""}`}>
                     {formatNumber(i.amount)}
                   </span>
                   <ChevronRight aria-hidden size={18} className="text-faint" />

@@ -81,7 +81,7 @@ export default async function GoalPage({ params }: { params: Promise<{ id: strin
             <span className="text-xs font-semibold text-muted">Az eddigi tempóval</span>
             <span className="font-display text-xl font-semibold">{goal.paceDate ? monthLabel(goal.paceDate) : "–"}</span>
             <span
-              className={`text-[11px] font-bold ${monthsDiff !== null && monthsDiff > 0 ? "text-olive" : monthsDiff !== null && monthsDiff < 0 ? "text-warn" : "text-muted"}`}
+              className={`text-[11px] font-bold ${monthsDiff !== null && monthsDiff > 0 ? "text-positive" : monthsDiff !== null && monthsDiff < 0 ? "text-warn" : "text-muted"}`}
             >
               {goal.paceMonthly === 0
                 ? "még nincs elég adat"

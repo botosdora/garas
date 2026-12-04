@@ -3,7 +3,7 @@ import { NextResponse, type NextRequest } from "next/server";
 import { supabaseKey, supabaseUrl } from "@/lib/supabase/env";
 
 // Ezek az oldalak bejelentkezés nélkül is elérhetők.
-const PUBLIC_PATHS = ["/belepes", "/regisztracio", "/elfelejtett-jelszo", "/auth", "/api/push"];
+const PUBLIC_PATHS = ["/belepes", "/regisztracio", "/elfelejtett-jelszo", "/auth", "/api/push", "/api/ebreszto"];
 
 export async function updateSession(request: NextRequest) {
   let response = NextResponse.next({ request });

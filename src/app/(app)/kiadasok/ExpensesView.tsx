@@ -255,7 +255,7 @@ export function ExpensesView({
                           </span>
                         </span>
                         <span className="flex flex-col items-end gap-[3px]">
-                          <span className={`text-sm font-extrabold whitespace-nowrap ${inc ? "text-olive" : ""}`}>
+                          <span className={`text-sm font-extrabold whitespace-nowrap ${inc ? "text-positive" : ""}`}>
                             {inc ? "+" : "−"}
                             {formatNumber(i.amount)}
                           </span>

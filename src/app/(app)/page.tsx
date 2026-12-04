@@ -108,7 +108,7 @@ export default async function HomePage() {
                     <span className="font-bold">{u.name}</span>
                     <span className="text-xs text-muted">{formatShortDate(u.occursOn)}</span>
                   </span>
-                  <span className={`font-extrabold ${u.kind === "income" ? "text-olive" : ""}`}>
+                  <span className={`font-extrabold ${u.kind === "income" ? "text-positive" : ""}`}>
                     {u.kind === "income" ? "+" : "−"}
                     {formatFt(u.amount)}
                   </span>

@@ -42,7 +42,7 @@ export function GoalHistory({ goalId, events }: { goalId: string; events: GoalEv
               <span>
                 {y}. {MONTHS[m - 1]}
               </span>
-              <span className={sum > 0 ? "text-olive" : ""}>
+              <span className={sum > 0 ? "text-positive" : ""}>
                 {sum > 0 ? "+" : sum < 0 ? "−" : ""}
                 {formatNumber(Math.abs(sum))} Ft
               </span>
@@ -73,7 +73,7 @@ export function GoalHistory({ goalId, events }: { goalId: string; events: GoalEv
                         {e.meta ? ` · ${e.meta}` : ""}
                       </span>
                     </span>
-                    <span className={`text-sm font-extrabold whitespace-nowrap ${e.delta > 0 ? "text-olive" : ""}`}>
+                    <span className={`text-sm font-extrabold whitespace-nowrap ${e.delta > 0 ? "text-positive" : ""}`}>
                       {e.delta > 0 ? "+" : "−"}
                       {formatNumber(Math.abs(e.delta))}
                     </span>
