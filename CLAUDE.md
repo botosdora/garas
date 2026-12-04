@@ -49,21 +49,19 @@ szakszavak nélkül magyarázz, és amit lehet, csináld meg helyette.
 1. **Adatbázis – kész.** A „garas” felhőkörnyezet a Garas projektre mutat
    (`SUPABASE_PROJECT_REF=eujnngiimzbbvvzjnrfe`). Migráció: `npm run db:migrate`, típusok:
    `npm run db:types`.
-2. Első admin: meghívókód elkészült („első admin” megjegyzéssel). Ha a felhasználó
-   regisztrált: `update public.profiles set is_admin = true where email = ...`
-   (a Management API-n, `/v1/projects/{ref}/database/query`). Regisztrációs link:
-   `/regisztracio?kod=XXXXXXXX`.
-   **Auth beállítás még hátravan:** a tokennek nincs `project_admin_write` joga, így a
-   Site URL, a Redirect URL-ek (`https://garasoskodom.vercel.app/**`, `http://localhost:3000/**`) és a magyar
-   e-mail sablonok (megerősítés, jelszó-visszaállítás; `{{ .ConfirmationURL }}` linkkel,
-   ami a `/auth/callback`-re visz) még nincsenek beállítva. Most a Site URL
-   `http://localhost:3000`. Ha megvan a jog: `npm run auth:config -- https://garasoskodom.vercel.app` (vagy kézzel a Supabase felületén).
+2. **Első admin – kész.** A felhasználó regisztrált (meghívókóddal), admin. A Supabase
+   Auth Site URL kézzel beállítva: `https://garasoskodom.vercel.app`. A magyar e-mail
+   sablonok egyelőre nem kellenek (a felhasználó döntése; angol alaplevél megy); ha
+   kellenek: `npm run auth:config -- https://garasoskodom.vercel.app` (a tokenhez
+   `project_admin_write` jog kell) vagy kézzel. Új meghívókód:
+   `insert into public.invites (code, note) values (public.new_invite_code(), '...')`
+   a Management API-n (`/v1/projects/{ref}/database/query`); link: `/regisztracio?kod=XXXXXXXX`.
 3. Kész: téma (világos/sötét/rendszer, kiemelő szín témánként, `globals.css` változók),
    belépés, regisztráció meghívókóddal, elfelejtett jelszó (`/auth/callback`,
    `/auth/uj-jelszo`), alsó menü, **főoldal** valós számításokkal (`src/lib/overview.ts`),
    **gyors rögzítés** (`/rogzites`: kiadás, bevétel, félretétel), Fiókom: megjelenés és
    kijelentkezés. A Kiadások, Megtakarítások, Vagyon még „Hamarosan” oldalak.
-   Valós adatbázissal még nincs kipróbálva.
+   Élesen, valós adatbázissal fut; a regisztráció működik.
 4. Következik: kiadások → megtakarítások + ház → vagyon → fiókom (rendszeres tételek,
    kategóriák, keretek, kezdő egyenlegek, hónap kezdőnapja) → értesítések; a rögzítésben
    még hiányzik a kivétel, átcsoportosítás, egyeztetés, és a tételek szerkesztése/törlése.
