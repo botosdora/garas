@@ -46,14 +46,32 @@ szakszavak nélkül magyarázz, és amit lehet, csináld meg helyette.
 
 ## Állapot és következő lépések
 
-1. `npm install`, `npm run db:migrate`, `npm run db:types`.
+1. **Adatbázis – még nincs kész.** A felhőkörnyezet Supabase-változói
+   (`SUPABASE_PROJECT_REF`, `NEXT_PUBLIC_SUBAPABASE_URL`, kulcsok) jelenleg a
+   **Kutyabajom** projektre mutatnak (`imjqichlseinyxffwtpr`), a hozzáférési token pedig a
+   Garas projekthez (`eujnngiimzbbvvzjnrfe`) nem fér hozzá. **Ne futtasd a migrációt, amíg
+   `SUPABASE_PROJECT_REF` nem `eujnngiimzbbvvzjnrfe`!** Ha jó: `npm run db:migrate`,
+   `npm run db:types` (a `src/lib/database.types.ts` most kézzel írt, ideiglenes).
 2. Az első admin: a felhasználó regisztrációjához SQL-lel kell egy meghívókód
    (`insert into public.invites (code) values (public.new_invite_code())` a service
    jogosultsággal), majd `update public.profiles set is_admin = true where email = ...`.
-3. App váz: a `src/lib/supabase` és a `src/proxy.ts` a Kutyabajomból átvéve; hiányzik
-   a layout, a téma, a belépés/regisztráció oldalak és a képernyők.
-4. Képernyők sorrendje: belépés → főoldal → gyors rögzítés → kiadások →
-   megtakarítások + ház → vagyon → fiókom → értesítések.
+   A regisztráció linkje kitöltheti a kódot: `/regisztracio?kod=XXXXXXXX`.
+3. Kész: téma (világos/sötét/rendszer, kiemelő szín témánként, `globals.css` változók),
+   belépés, regisztráció meghívókóddal, elfelejtett jelszó (`/auth/callback`,
+   `/auth/uj-jelszo`), alsó menü, **főoldal** valós számításokkal (`src/lib/overview.ts`),
+   **gyors rögzítés** (`/rogzites`: kiadás, bevétel, félretétel), Fiókom: megjelenés és
+   kijelentkezés. A Kiadások, Megtakarítások, Vagyon még „Hamarosan” oldalak.
+   Valós adatbázissal még nincs kipróbálva.
+4. Következik: kiadások → megtakarítások + ház → vagyon → fiókom (rendszeres tételek,
+   kategóriák, keretek, kezdő egyenlegek, hónap kezdőnapja) → értesítések; a rögzítésben
+   még hiányzik a kivétel, átcsoportosítás, egyeztetés, és a tételek szerkesztése/törlése.
+
+Megjegyzések:
+- Betűk: `@fontsource-variable/*` csomagokból (a `next/font/google` ebben a Next
+  verzióban nem fordul le).
+- A „szabadon költhető” a főoldalon: a hónap bevétele (rendszeresekkel) − eddigi kiadás
+  − még hátralévő rendszeres kiadás − félretett − még tervezett félretétel (a célok havi
+  terve).
 
 ## Munkafolyamat
 

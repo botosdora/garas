@@ -40,5 +40,13 @@ export async function updateSession(request: NextRequest) {
     return NextResponse.redirect(url);
   }
 
+  // Bejelentkezve a belépés és a regisztráció helyett a főoldalra megyünk.
+  if (loggedIn && (pathname === "/belepes" || pathname === "/regisztracio")) {
+    const url = request.nextUrl.clone();
+    url.pathname = "/";
+    url.search = "";
+    return NextResponse.redirect(url);
+  }
+
   return response;
 }

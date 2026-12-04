@@ -1,0 +1,115 @@
+@import "tailwindcss";
+
+/* Téma: a <html data-theme="light|dark|system"> és a --accent-light / --accent-dark
+   változók a profilból jönnek (layout.tsx). */
+:root {
+  --accent-light: #7b61ff;
+  --accent-dark: #3d7bff;
+
+  --bg: #f3f3ef;
+  --card: #ffffff;
+  --card-border: transparent;
+  --soft: #f7f7f3;
+  --line: #e4e4de;
+  --ink: #121212;
+  --muted: #5c5c57;
+  --faint: #75756f;
+  --hero: #121212;
+  --hero-border: transparent;
+  --hero-ink: #ffffff;
+  --hero-muted: #b8b8b2;
+  --hero-track: #2c2c2a;
+  --neon: #d8f65c;
+  --neon-ink: #121212;
+  --olive: #9bc51e;
+  --warn: #8a4b00;
+  --danger: #b42318;
+  --accent: var(--accent-light);
+  color-scheme: light;
+}
+
+[data-theme="dark"] {
+  --bg: #0d0d0c;
+  --card: #1c1c1a;
+  --card-border: #2e2e2b;
+  --soft: #242422;
+  --line: #2e2e2b;
+  --ink: #f2f2ec;
+  --muted: #a3a39b;
+  --faint: #8c8c85;
+  --hero: #1c1c1a;
+  --hero-border: #2e2e2b;
+  --hero-track: #2c2c2a;
+  --warn: #f5b454;
+  --danger: #ff8a80;
+  --accent: var(--accent-dark);
+  color-scheme: dark;
+}
+
+@media (prefers-color-scheme: dark) {
+  [data-theme="system"] {
+    --bg: #0d0d0c;
+    --card: #1c1c1a;
+    --card-border: #2e2e2b;
+    --soft: #242422;
+    --line: #2e2e2b;
+    --ink: #f2f2ec;
+    --muted: #a3a39b;
+    --faint: #8c8c85;
+    --hero: #1c1c1a;
+    --hero-border: #2e2e2b;
+    --hero-track: #2c2c2a;
+    --warn: #f5b454;
+    --danger: #ff8a80;
+    --accent: var(--accent-dark);
+    color-scheme: dark;
+  }
+}
+
+@theme inline {
+  --color-bg: var(--bg);
+  --color-card: var(--card);
+  --color-card-border: var(--card-border);
+  --color-soft: var(--soft);
+  --color-line: var(--line);
+  --color-ink: var(--ink);
+  --color-muted: var(--muted);
+  --color-faint: var(--faint);
+  --color-hero: var(--hero);
+  --color-hero-border: var(--hero-border);
+  --color-hero-ink: var(--hero-ink);
+  --color-hero-muted: var(--hero-muted);
+  --color-hero-track: var(--hero-track);
+  --color-neon: var(--neon);
+  --color-neon-ink: var(--neon-ink);
+  --color-olive: var(--olive);
+  --color-warn: var(--warn);
+  --color-danger: var(--danger);
+  --color-accent: var(--accent);
+  --color-accent-soft: color-mix(in srgb, var(--accent) 12%, transparent);
+  --color-accent-track: color-mix(in srgb, var(--accent) 25%, transparent);
+  --font-sans: "Manrope Variable", system-ui, sans-serif;
+  --font-display: "Unbounded Variable", system-ui, sans-serif;
+}
+
+html,
+body {
+  background: var(--bg);
+  color: var(--ink);
+}
+
+body {
+  font-family: var(--font-sans);
+  -webkit-tap-highlight-color: transparent;
+}
+
+button {
+  cursor: pointer;
+}
+
+.no-scrollbar {
+  scrollbar-width: none;
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
