@@ -50,6 +50,7 @@ export function QuickEntry({
   backTo,
   initial,
   preset,
+  quick = [],
 }: {
   today: string;
   categories: Category[];
@@ -60,6 +61,15 @@ export function QuickEntry({
   backTo: string;
   initial: EntryInitial | null;
   preset?: { kind: Kind; goalId: string | null };
+  quick?: {
+    kind: "expense" | "income";
+    topId: string;
+    subId: string | null;
+    label: string;
+    amount: number;
+    note: string;
+    accountId: string | null;
+  }[];
 }) {
   const router = useRouter();
   const confirm = useConfirm();
@@ -246,6 +256,31 @@ export function QuickEntry({
         </section>
       ) : (
         <>
+          {quick.some((q) => q.kind === kind) && (
+            <section aria-label="Gyakori tételek" className="no-scrollbar -mx-3 flex gap-1.5 overflow-x-auto px-3">
+              {quick
+                .filter((q) => q.kind === kind)
+                .map((q) => (
+                  <button
+                    key={`${q.subId ?? q.topId}-${q.amount}-${q.note}`}
+                    type="button"
+                    onClick={() => {
+                      setCategoryId(q.topId);
+                      setSubId(q.subId);
+                      setAmount(String(q.amount));
+                      setNote(q.note);
+                      setCash(Boolean(cashAccountId) && q.accountId === cashAccountId);
+                      setMessage(null);
+                    }}
+                    className="flex h-9 shrink-0 items-center gap-1.5 rounded-full border-[1.5px] border-dashed border-line px-3 text-xs font-bold"
+                  >
+                    <span className="text-muted">↻</span>
+                    {q.label}
+                    {q.note ? ` · ${q.note}` : ""} · {formatNumber(q.amount)}
+                  </button>
+                ))}
+            </section>
+          )}
           <section className="grid grid-cols-5 gap-x-1 gap-y-1.5">
             {visible.map((c) => {
               const on = c.id === categoryId;

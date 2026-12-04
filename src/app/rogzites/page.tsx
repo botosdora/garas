@@ -50,7 +50,7 @@ export default async function QuickEntryPage({
     // A gyakran használt kategóriák elöl: az utolsó 200 tétel alapján.
     supabase
       .from("transactions")
-      .select("category_id")
+      .select("kind, category_id, amount, note, account_id")
       .eq("ledger_id", id)
       .in("kind", ["expense", "income"])
       .order("created_at", { ascending: false })
@@ -65,6 +65,33 @@ export default async function QuickEntryPage({
     const top = cat?.parent_id ?? t.category_id;
     usage.set(top, (usage.get(top) ?? 0) + 1);
   }
+  // Gyors ismétlés: a leggyakoribb (kategória + összeg + megjegyzés) párosok
+  const combos = new Map<string, { n: number; kind: string; categoryId: string; amount: number; note: string; accountId: string | null }>();
+  for (const t of recent.data ?? []) {
+    if (!t.category_id || !all.some((c) => c.id === t.category_id)) continue;
+    const key = `${t.kind}|${t.category_id}|${t.amount}|${t.note ?? ""}`;
+    const c = combos.get(key);
+    if (c) c.n++;
+    else
+      combos.set(key, { n: 1, kind: t.kind, categoryId: t.category_id, amount: t.amount, note: t.note ?? "", accountId: t.account_id });
+  }
+  const quick = [...combos.values()]
+    .filter((c) => c.n >= 2)
+    .sort((a, b) => b.n - a.n)
+    .slice(0, 6)
+    .map((c) => {
+      const cat = all.find((x) => x.id === c.categoryId)!;
+      return {
+        kind: c.kind as "expense" | "income",
+        topId: cat.parent_id ?? cat.id,
+        subId: cat.parent_id ? cat.id : null,
+        label: cat.name,
+        amount: c.amount,
+        note: c.note,
+        accountId: c.accountId,
+      };
+    });
+
   const tops = all
     .filter((c) => !c.parent_id)
     .sort((a, b) => (usage.get(b.id) ?? 0) - (usage.get(a.id) ?? 0) || a.position - b.position)
@@ -84,6 +111,7 @@ export default async function QuickEntryPage({
     <QuickEntry
       today={todayIso()}
       categories={tops}
+      quick={editing ? [] : quick}
       cardAccountId={card?.id ?? null}
       cashAccountId={cash?.id ?? null}
       assets={assets.data ?? []}
