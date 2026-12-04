@@ -4,6 +4,7 @@ import { useState, useTransition } from "react";
 import { Pencil } from "lucide-react";
 import { ActionForm, Chips, Label, MoneyInput, Submit, TextInput } from "@/components/forms";
 import { formatFt, formatNumber } from "@/lib/format";
+import { DangerAction } from "@/components/sheet";
 import { addSuggestedCosts, deleteHouseCost, saveHouseCost, saveLoanChoice, updateHouse } from "../../actions";
 
 type House = { price: number; downPct: number; downPayment: number; costsTotal: number };
@@ -200,13 +201,13 @@ function CostForm({ goalId, cost, price, onDone }: { goalId: string; cost?: Cost
         </div>
       </ActionForm>
       {cost && (
-        <ActionForm action={deleteHouseCost}>
-          <input type="hidden" name="goal_id" value={goalId} />
-          <input type="hidden" name="id" value={cost.id} />
-          <button type="submit" className="text-xs font-bold text-danger">
-            Tétel törlése
-          </button>
-        </ActionForm>
+        <DangerAction
+          action={deleteHouseCost}
+          fields={{ goal_id: goalId, id: cost.id }}
+          variant="link"
+          label="Tétel törlése"
+          confirmTitle={`Törlöd: ${cost.label}?`}
+        />
       )}
     </div>
   );

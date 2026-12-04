@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 import { CalendarDays, Coins, CreditCard, Delete, House, LoaderCircle, PencilLine, PiggyBank, Trash2, X } from "lucide-react";
 import { showToast } from "@/components/Toast";
+import { useConfirm } from "@/components/sheet";
 import { CategoryIcon } from "@/components/CategoryIcon";
 import { formatNumber, formatShortDate } from "@/lib/format";
 import { deleteEntry, saveEntry } from "./actions";
@@ -61,6 +62,7 @@ export function QuickEntry({
   preset?: { kind: Kind; goalId: string | null };
 }) {
   const router = useRouter();
+  const confirm = useConfirm();
   const [kind, setKind] = useState<Kind>(initial?.kind ?? preset?.kind ?? "expense");
   const [amount, setAmount] = useState(initial ? String(initial.amount) : "");
   const [categoryId, setCategoryId] = useState<string | null>(initial?.topId ?? null);
@@ -133,9 +135,9 @@ export function QuickEntry({
     });
   }
 
-  function remove() {
+  async function remove() {
     if (!initial || pending) return;
-    if (!window.confirm("Biztosan törlöd ezt a tételt?")) return;
+    if (!(await confirm({ title: "Törlöd ezt a tételt?", confirmLabel: "Törlés", danger: true }))) return;
     startTransition(async () => {
       const res = await deleteEntry(initial.id);
       if (res.ok) {

@@ -133,3 +133,27 @@ input[type="date"] {
 input[type="date"]::-webkit-date-and-time-value {
   text-align: left;
 }
+
+/* Felcsúszó panel animációja */
+dialog.sheet[open] > div {
+  animation: sheet-up 0.28s cubic-bezier(0.2, 0.9, 0.3, 1);
+}
+dialog.sheet[open]::backdrop {
+  animation: sheet-fade 0.2s ease-out;
+}
+@keyframes sheet-up {
+  from {
+    transform: translateY(100%);
+  }
+}
+@keyframes sheet-fade {
+  from {
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  dialog.sheet[open] > div,
+  dialog.sheet[open]::backdrop {
+    animation: none;
+  }
+}

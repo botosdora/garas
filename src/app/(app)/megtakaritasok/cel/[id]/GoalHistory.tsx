@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { useTransition } from "react";
 import { ArrowDown, ArrowLeftRight, ArrowUp, ChevronRight, Trash2 } from "lucide-react";
 import { showToast } from "@/components/Toast";
+import { useConfirm } from "@/components/sheet";
 import { MONTHS, formatNumber, formatShortDate } from "@/lib/format";
 import type { GoalEvent } from "@/lib/savings";
 import { deleteEntry } from "@/app/rogzites/actions";
@@ -20,8 +21,9 @@ export function GoalHistory({ goalId, events }: { goalId: string; events: GoalEv
   }
   const back = encodeURIComponent(`/megtakaritasok/cel/${goalId}`);
 
-  function remove(e: GoalEvent) {
-    if (!window.confirm("Biztosan törlöd ezt a tételt?")) return;
+  const confirm = useConfirm();
+  async function remove(e: GoalEvent) {
+    if (!(await confirm({ title: "Törlöd ezt a tételt?", body: e.title, confirmLabel: "Törlés", danger: true }))) return;
     start(async () => {
       const r = await deleteEntry(e.id);
       showToast(r.ok ? "Törölve" : r.error);

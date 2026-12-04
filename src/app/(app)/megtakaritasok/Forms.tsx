@@ -1,11 +1,9 @@
 "use client";
 
 import { useState } from "react";
-import { ActionForm, Chips, FieldGroup, Label, MoneyInput, Select, Submit, TextInput } from "@/components/forms";
+import { ActionForm, Chips, DateField, FieldGroup, Label, MoneyInput, Select, Submit, TextInput } from "@/components/forms";
 import { formatFt } from "@/lib/format";
 import {
-  archiveAsset,
-  archiveGoal,
   createAsset,
   createGoal,
   reallocate,
@@ -38,9 +36,9 @@ export function AssetCreateForm({ goals }: { goals: Opt[] }) {
         <TextInput name="name" required placeholder={kind === "government_bond" ? "pl. PMÁP 2029" : "pl. Lekötött betét"} />
       </Label>
       {(kind === "government_bond" || kind === "deposit") && (
-        <Label text="Lejárat (nem kötelező)">
-          <TextInput name="maturity" type="date" />
-        </Label>
+        <FieldGroup text="Lejárat (nem kötelező)">
+          <DateField name="maturity" optional />
+        </FieldGroup>
       )}
       <Label text="Mennyi van most rajta?" hint="Ha most indulsz, ide írd a meglévő összeget. Nem vonódik le a folyószámládról.">
         <MoneyInput name="opening" />
@@ -99,9 +97,9 @@ export function GoalCreateForm({ hasHouse }: { hasHouse: boolean }) {
       <Label text="Havonta ennyit tennék félre (nem kötelező)" hint="Ebből számolom, mikor lesz meg terv szerint.">
         <MoneyInput name="monthly_plan" />
       </Label>
-      <Label text="Határidő (nem kötelező)">
-        <TextInput name="deadline" type="date" />
-      </Label>
+      <FieldGroup text="Határidő (nem kötelező)">
+        <DateField name="deadline" optional />
+      </FieldGroup>
       <Submit>Cél felvétele</Submit>
     </ActionForm>
   );
@@ -127,27 +125,10 @@ export function GoalEditForm({
       <Label text="Havi terv">
         <MoneyInput name="monthly_plan" defaultValue={goal.monthlyPlan} />
       </Label>
-      <Label text="Határidő">
-        <TextInput name="deadline" type="date" defaultValue={goal.deadline} />
-      </Label>
+      <FieldGroup text="Határidő">
+        <DateField name="deadline" optional defaultValue={goal.deadline} />
+      </FieldGroup>
       <Submit variant="ghost">Mentés</Submit>
-    </ActionForm>
-  );
-}
-
-export function ArchiveGoalForm({ id, balance }: { id: string; balance: number }) {
-  return (
-    <ActionForm action={archiveGoal}>
-      <input type="hidden" name="id" value={id} />
-      <ConfirmSubmit
-        text={
-          balance > 0
-            ? `Biztosan törlöd a célt? A rajta lévő ${formatFt(balance)} nem vész el, az általános megtakarításhoz kerül.`
-            : "Biztosan törlöd a célt?"
-        }
-      >
-        Cél törlése
-      </ConfirmSubmit>
     </ActionForm>
   );
 }
@@ -159,22 +140,13 @@ export function AssetEditForm({ asset }: { asset: { id: string; name: string; ma
       <Label text="Megnevezés">
         <TextInput name="name" required defaultValue={asset.name} />
       </Label>
-      <Label text="Lejárat">
-        <TextInput name="maturity" type="date" defaultValue={asset.maturity} />
-      </Label>
+      <FieldGroup text="Lejárat">
+        <DateField name="maturity" optional defaultValue={asset.maturity} />
+      </FieldGroup>
       <Label text="Megjegyzés">
         <TextInput name="note" defaultValue={asset.note} placeholder="pl. kamat, feltételek" />
       </Label>
       <Submit variant="ghost">Mentés</Submit>
-    </ActionForm>
-  );
-}
-
-export function ArchiveAssetForm({ id }: { id: string }) {
-  return (
-    <ActionForm action={archiveAsset}>
-      <input type="hidden" name="id" value={id} />
-      <ConfirmSubmit text="Biztosan törlöd ezt az eszközt?">Eszköz törlése</ConfirmSubmit>
     </ActionForm>
   );
 }
@@ -211,9 +183,9 @@ export function WithdrawForm({
           <Select name="goal_id" options={[{ value: "", label: "Általános (nincs célja)" }, ...goals]} defaultValue={defaultGoal} />
         </Label>
       )}
-      <Label text="Dátum">
-        <TextInput name="date" type="date" defaultValue={today} max={today} />
-      </Label>
+      <FieldGroup text="Dátum">
+        <DateField name="date" quick today={today} defaultValue={today} max={today} />
+      </FieldGroup>
       <Submit>Kivétel rögzítése</Submit>
     </ActionForm>
   );
@@ -245,20 +217,5 @@ export function ReallocateForm({
       </Label>
       <Submit>Átcsoportosítás</Submit>
     </ActionForm>
-  );
-}
-
-function ConfirmSubmit({ text, children }: { text: string; children: React.ReactNode }) {
-  return (
-    <div
-      onClickCapture={(e) => {
-        if ((e.target as HTMLElement).closest("button") && !window.confirm(text)) {
-          e.preventDefault();
-          e.stopPropagation();
-        }
-      }}
-    >
-      <Submit variant="danger">{children}</Submit>
-    </div>
   );
 }

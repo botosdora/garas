@@ -5,7 +5,10 @@ import { requireLedger } from "@/lib/session";
 import { isActive, loadRecurring } from "@/lib/settings";
 import { MONTHS, formatShortDate, monthInessive } from "@/lib/format";
 import { formOptions } from "../../options";
-import { EndRecurringForm, RecurringEditForm, SkipForm } from "../../FinanceForms";
+import { RecurringEditForm, SkipForm } from "../../FinanceForms";
+import { endRecurring } from "../../finance-actions";
+import { DangerAction, MoreMenu } from "@/components/sheet";
+import { CircleStop } from "lucide-react";
 
 export const metadata: Metadata = { title: "Rendszeres tétel · Garas" };
 
@@ -19,7 +22,25 @@ export default async function RecurringItemPage({ params }: { params: Promise<{ 
   const monthName = MONTHS[Number(item.skipMonth.slice(5, 7)) - 1];
   return (
     <>
-      <SubPageHeader back="/fiokom/rendszeres" title={item.name} />
+      <SubPageHeader
+        back="/fiokom/rendszeres"
+        title={item.name}
+        action={
+          isActive(item) ? (
+            <MoreMenu title={item.name}>
+              <DangerAction
+                action={endRecurring}
+                fields={{ id: item.id }}
+                icon={<CircleStop aria-hidden size={19} />}
+                label="Megszüntetem"
+                confirmTitle={`Megszünteted: ${item.name}?`}
+                confirmBody="Mostantól nem jelenik meg, a korábbi hónapok megmaradnak."
+                confirmLabel="Megszüntetem"
+              />
+            </MoreMenu>
+          ) : undefined
+        }
+      />
       <main className="flex flex-col gap-3.5 px-4 pt-3 pb-[110px]">
         <RecurringEditForm item={item} categories={categories} accounts={accounts} />
         {isActive(item) && (
@@ -37,7 +58,6 @@ export default async function RecurringItemPage({ params }: { params: Promise<{ 
             )}
           </section>
         )}
-        {isActive(item) && <EndRecurringForm id={item.id} />}
       </main>
     </>
   );

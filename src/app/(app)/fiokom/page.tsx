@@ -9,6 +9,7 @@ import { signOut } from "@/app/(auth)/actions";
 import { AppearanceForm } from "./AppearanceForm";
 import { MonthStartForm, NameForm } from "./FinanceForms";
 import { Notifications } from "./Notifications";
+import { SheetButton } from "@/components/sheet";
 
 export const metadata: Metadata = { title: "Fiókom · Garas" };
 
@@ -68,23 +69,22 @@ export default async function AccountPage() {
     <>
       <SubPageHeader back="/" title="Fiókom" />
       <main className="flex flex-col gap-3.5 px-4 pt-3 pb-[110px]">
-        <details className="group rounded-[28px] border border-hero-border bg-hero p-[18px] text-hero-ink">
-          <summary className="flex cursor-pointer list-none items-center gap-3.5">
-            <span className="flex size-14 flex-none items-center justify-center rounded-full bg-neon font-display text-[22px] font-bold text-neon-ink">
-              {initial}
-            </span>
-            <span className="flex min-w-0 flex-1 flex-col gap-0.5">
-              <span className="truncate text-[17px] font-extrabold">{name || "Névtelen"}</span>
-              <span className="truncate text-xs text-hero-muted">{ledger.name} · 1 tag</span>
-            </span>
-            <span className="flex h-[34px] items-center rounded-full bg-hero-track px-3 text-xs font-extrabold group-open:hidden">
-              Szerkesztés
-            </span>
-          </summary>
-          <div className="mt-4 rounded-2xl bg-card p-4 text-ink">
+        <section className="flex items-center gap-3.5 rounded-[28px] border border-hero-border bg-hero p-[18px] text-hero-ink">
+          <span className="flex size-14 flex-none items-center justify-center rounded-full bg-neon font-display text-[22px] font-bold text-neon-ink">
+            {initial}
+          </span>
+          <span className="flex min-w-0 flex-1 flex-col gap-0.5">
+            <span className="truncate text-[17px] font-extrabold">{name || "Névtelen"}</span>
+            <span className="truncate text-xs text-hero-muted">{ledger.name} · 1 tag</span>
+          </span>
+          <SheetButton
+            title="Név"
+            label="Szerkesztés"
+            className="flex h-[34px] items-center rounded-full bg-hero-track px-3 text-xs font-extrabold"
+          >
             <NameForm name={name} />
-          </div>
-        </details>
+          </SheetButton>
+        </section>
 
         <section className="flex flex-col gap-3 rounded-[28px] border border-card-border bg-card p-5">
           <h2 className="text-[17px] font-extrabold">Megjelenés</h2>
@@ -106,18 +106,21 @@ export default async function AccountPage() {
               <ChevronRight aria-hidden size={18} className="text-faint" />
             </Link>
           ))}
-          <details className="group border-t border-line py-3">
-            <summary className="flex cursor-pointer list-none items-center gap-3">
-              <span className="flex min-w-0 flex-1 flex-col gap-0.5">
-                <span className="text-sm font-extrabold">Hónap kezdőnapja</span>
-                <span className="text-xs text-muted">Minden hónap {ledger.month_start_day}. napja</span>
-              </span>
-              <ChevronRight aria-hidden size={18} className="text-faint transition-transform group-open:rotate-90" />
-            </summary>
-            <div className="pt-3">
-              <MonthStartForm day={ledger.month_start_day} />
-            </div>
-          </details>
+          <SheetButton
+            title="Hónap kezdőnapja"
+            className={`${row} w-full text-left`}
+            label={
+              <>
+                <span className="flex min-w-0 flex-1 flex-col gap-0.5">
+                  <span className="text-sm font-extrabold">Hónap kezdőnapja</span>
+                  <span className="text-xs text-muted">Minden hónap {ledger.month_start_day}. napja</span>
+                </span>
+                <ChevronRight aria-hidden size={18} className="text-faint" />
+              </>
+            }
+          >
+            <MonthStartForm day={ledger.month_start_day} />
+          </SheetButton>
         </section>
 
         <Notifications

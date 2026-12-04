@@ -5,7 +5,10 @@ import { ICON_NAMES } from "@/components/CategoryIcon";
 import { requireLedger } from "@/lib/session";
 import { loadCategories } from "@/lib/settings";
 import { formatNumber } from "@/lib/format";
-import { ArchiveCategoryForm, BudgetForm, CategoryForm } from "../../FinanceForms";
+import { BudgetForm, CategoryForm } from "../../FinanceForms";
+import { archiveCategory } from "../../finance-actions";
+import { DangerAction, MenuSheetRow, MoreMenu, SheetButton } from "@/components/sheet";
+import { ChevronRight, Pencil, Plus, Trash2 } from "lucide-react";
 
 export const metadata: Metadata = { title: "Kategória · Garas" };
 
@@ -21,7 +24,25 @@ export default async function CategoryPage({ params }: { params: Promise<{ id: s
 
   return (
     <>
-      <SubPageHeader back={back} title={cat.name} />
+      <SubPageHeader
+        back={back}
+        title={cat.name}
+        action={
+          <MoreMenu title={cat.name}>
+            <MenuSheetRow icon={<Pencil aria-hidden size={19} />} label="Név és ikon">
+              <CategoryForm id={cat.id} kind={cat.kind} name={cat.name} icon={cat.icon} icons={ICON_NAMES} />
+            </MenuSheetRow>
+            <DangerAction
+              action={archiveCategory}
+              fields={{ id: cat.id }}
+              icon={<Trash2 aria-hidden size={19} />}
+              label="Kategória törlése"
+              confirmTitle={`Törlöd: ${cat.name}?`}
+              confirmBody="Az alkategóriáival együtt eltűnik a választható kategóriák közül. A régi tételek megmaradnak."
+            />
+          </MoreMenu>
+        }
+      />
       <main className="flex flex-col gap-3.5 px-4 pt-3 pb-[110px]">
         {expense && (
           <section className="flex flex-col gap-3 rounded-[28px] border border-card-border bg-card p-5">
@@ -39,36 +60,46 @@ export default async function CategoryPage({ params }: { params: Promise<{ id: s
           <h2 className="pb-2 text-[17px] font-extrabold">Alkategóriák</h2>
           {cat.subs.length === 0 && <p className="pb-2 text-sm text-muted">Még nincs alkategóriája.</p>}
           {cat.subs.map((s) => (
-            <details key={s.id} className="group border-t border-line py-2.5 first-of-type:border-t-0">
-              <summary className="flex cursor-pointer list-none items-center justify-between gap-2">
-                <span className="text-sm font-extrabold">{s.name}</span>
-                <span className="text-xs font-bold text-muted">
-                  {s.budget ? `${formatNumber(s.spent)} / ${formatNumber(s.budget)} Ft` : formatNumber(s.spent) + " Ft"}
-                  <span className="ml-2 group-open:hidden">›</span>
-                </span>
-              </summary>
-              <div className="flex flex-col gap-4 pt-3">
+            <SheetButton
+              key={s.id}
+              title={s.name}
+              className="flex items-center justify-between gap-2 border-t border-line py-3 text-left first-of-type:border-t-0"
+              label={
+                <>
+                  <span className="text-sm font-extrabold">{s.name}</span>
+                  <span className="flex items-center gap-1 text-xs font-bold text-muted">
+                    {s.budget ? `${formatNumber(s.spent)} / ${formatNumber(s.budget)} Ft` : `${formatNumber(s.spent)} Ft`}
+                    <ChevronRight aria-hidden size={16} />
+                  </span>
+                </>
+              }
+            >
+              <div className="flex flex-col gap-5 pb-2">
                 <CategoryForm id={s.id} kind={cat.kind} name={s.name} />
                 {expense && <BudgetForm categoryId={s.id} budget={s.budget} spent={s.spent} />}
-                <ArchiveCategoryForm id={s.id} isSub />
+                <DangerAction
+                  action={archiveCategory}
+                  fields={{ id: s.id }}
+                  variant="link"
+                  label="Alkategória törlése"
+                  confirmTitle={`Törlöd: ${s.name}?`}
+                  confirmBody="A régi tételek megmaradnak."
+                />
               </div>
-            </details>
+            </SheetButton>
           ))}
-          <details className="border-t border-line pt-2.5">
-            <summary className="cursor-pointer list-none text-sm font-extrabold text-accent">+ Új alkategória</summary>
-            <div className="pt-3">
-              <CategoryForm parentId={cat.id} kind={cat.kind} submit="Alkategória felvétele" />
-            </div>
-          </details>
+          <SheetButton
+            title={`Új alkategória: ${cat.name}`}
+            className="flex items-center gap-1.5 border-t border-line pt-3 text-sm font-extrabold text-accent"
+            label={
+              <>
+                <Plus aria-hidden size={16} strokeWidth={2.6} /> Új alkategória
+              </>
+            }
+          >
+            <CategoryForm parentId={cat.id} kind={cat.kind} submit="Alkategória felvétele" />
+          </SheetButton>
         </section>
-
-        <details className="rounded-[28px] border border-card-border bg-card p-5">
-          <summary className="cursor-pointer list-none text-[17px] font-extrabold">Név és ikon ›</summary>
-          <div className="pt-4">
-            <CategoryForm id={cat.id} kind={cat.kind} name={cat.name} icon={cat.icon} icons={ICON_NAMES} />
-          </div>
-        </details>
-        <ArchiveCategoryForm id={cat.id} isSub={false} />
       </main>
     </>
   );

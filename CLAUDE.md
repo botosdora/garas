@@ -101,6 +101,12 @@ szakszavak nélkül magyarázz, és amit lehet, csináld meg helyette.
    adatmentés (export).
 
 Megjegyzések:
+- Felület-építőelemek (`src/components/sheet.tsx`): `Sheet` / `SheetButton` (alulról felcsúszó
+  panel, natív `<dialog>`), `MoreMenu` + `MenuSheetRow` / `MenuLinkRow` / `DangerAction` (a fejléc
+  „⋯” menüje; a törlés mindig ide kerül, megerősítéssel), `useConfirm()` (a `ConfirmProvider` a
+  gyökér layoutban). Az `ActionForm` sikeres mentéskor bezárja a panelt. Dátum: `DateField`
+  (`forms.tsx`, magyar kijelzés, `quick` = Ma/Tegnap). Ne használj `window.confirm`-ot és
+  `<details>`-t szerkesztésre.
 - Töltés: `src/app/(app)/loading.tsx` és `src/app/rogzites/loading.tsx` vázakat mutat
   (`src/components/Skeleton.tsx`); új oldalcsoportnál is kell ilyen. Sikeres mentés után
   vissza a főoldalra + `showToast()` (`src/components/Toast.tsx`, a gyökér layoutban).

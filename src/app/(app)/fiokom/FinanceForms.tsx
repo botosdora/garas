@@ -5,9 +5,7 @@ import { ActionForm, Chips, FieldGroup, Label, MoneyInput, Select, Submit, TextI
 import { CategoryIcon } from "@/components/CategoryIcon";
 import { formatFt } from "@/lib/format";
 import {
-  archiveCategory,
   createRecurring,
-  endRecurring,
   saveBudget,
   saveCategory,
   saveMonthStart,
@@ -19,21 +17,6 @@ import {
 type Opt = { value: string; label: string };
 const card = "flex flex-col gap-4 rounded-[28px] border border-card-border bg-card p-5";
 const DAYS = Array.from({ length: 31 }, (_, i) => ({ value: String(i + 1), label: `${i + 1}.` }));
-
-function DangerButton({ confirm, children }: { confirm: string; children: React.ReactNode }) {
-  return (
-    <div
-      onClickCapture={(e) => {
-        if ((e.target as HTMLElement).closest("button") && !window.confirm(confirm)) {
-          e.preventDefault();
-          e.stopPropagation();
-        }
-      }}
-    >
-      <Submit variant="danger">{children}</Submit>
-    </div>
-  );
-}
 
 // --- Rendszeres tételek -----------------------------------------------------------------
 
@@ -146,17 +129,6 @@ export function SkipForm({ id, month, skipped, label }: { id: string; month: str
   );
 }
 
-export function EndRecurringForm({ id }: { id: string }) {
-  return (
-    <ActionForm action={endRecurring}>
-      <input type="hidden" name="id" value={id} />
-      <DangerButton confirm="Biztosan megszünteted? Mostantól nem jelenik meg, a korábbi hónapok megmaradnak.">
-        Megszüntetem
-      </DangerButton>
-    </ActionForm>
-  );
-}
-
 // --- Kategóriák és keretek ---------------------------------------------------------------
 
 export function IconPicker({ name, icons, defaultValue }: { name: string; icons: string[]; defaultValue?: string | null }) {
@@ -209,23 +181,6 @@ export function CategoryForm({
         </FieldGroup>
       )}
       <Submit variant={id ? "ghost" : "neon"}>{submit}</Submit>
-    </ActionForm>
-  );
-}
-
-export function ArchiveCategoryForm({ id, isSub }: { id: string; isSub: boolean }) {
-  return (
-    <ActionForm action={archiveCategory}>
-      <input type="hidden" name="id" value={id} />
-      <DangerButton
-        confirm={
-          isSub
-            ? "Biztosan törlöd az alkategóriát? A régi tételek megmaradnak."
-            : "Biztosan törlöd a kategóriát az alkategóriáival együtt? A régi tételek megmaradnak."
-        }
-      >
-        {isSub ? "Alkategória törlése" : "Kategória törlése"}
-      </DangerButton>
     </ActionForm>
   );
 }

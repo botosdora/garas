@@ -2,9 +2,10 @@
 
 import { useActionState, useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
-import { Check, ChevronDown, LoaderCircle } from "lucide-react";
+import { CalendarDays, Check, ChevronDown, LoaderCircle, X } from "lucide-react";
 import { useFormStatus } from "react-dom";
 import { showToast } from "@/components/Toast";
+import { useSheetClose } from "@/components/sheet";
 import { formatNumber } from "@/lib/format";
 
 // Űrlapok a Megtakarítások (és később a Fiókom) képernyőihez.
@@ -25,6 +26,7 @@ export function ActionForm({
   onDone?: () => void;
 }) {
   const router = useRouter();
+  const closeSheet = useSheetClose();
   const [state, formAction] = useActionState(action, {});
   useEffect(() => {
     if (!state.done) return;
@@ -32,6 +34,7 @@ export function ActionForm({
     if (state.to) router.replace(state.to);
     else router.refresh();
     onDone?.();
+    closeSheet?.();
     // eslint-disable-next-line react-hooks/exhaustive-deps -- csak új válaszra fusson
   }, [state, router]);
   return (
@@ -222,6 +225,82 @@ export function Chips({
           {o.label}
         </label>
       ))}
+    </div>
+  );
+}
+
+const HU_MONTHS = ["jan.", "febr.", "márc.", "ápr.", "máj.", "jún.", "júl.", "aug.", "szept.", "okt.", "nov.", "dec."];
+function huDate(iso: string) {
+  const [y, m, d] = iso.split("-").map(Number);
+  return `${y}. ${HU_MONTHS[m - 1]} ${d}.`;
+}
+
+/**
+ * Dátumválasztó magyar kijelzéssel. A natív naptár nyílik meg (átlátszó mező a kapszula
+ * fölött), de a kiírás mindig „2027. márc. 15.” formájú. `quick`: „Ma” / „Tegnap” gombok.
+ */
+export function DateField({
+  name,
+  defaultValue,
+  max,
+  optional,
+  quick,
+  today,
+}: {
+  name: string;
+  defaultValue?: string | null;
+  max?: string;
+  optional?: boolean;
+  quick?: boolean;
+  today?: string;
+}) {
+  const [value, setValue] = useState(defaultValue ?? "");
+  const yesterday = (() => {
+    if (!today) return "";
+    const d = new Date(`${today}T00:00:00Z`);
+    d.setUTCDate(d.getUTCDate() - 1);
+    return d.toISOString().slice(0, 10);
+  })();
+  const chip = (on: boolean) =>
+    `flex h-10 items-center gap-1.5 rounded-full border-[1.5px] px-3.5 text-[13px] font-bold ${
+      on ? "border-ink bg-ink text-bg" : "border-line"
+    }`;
+  const custom = value && value !== today && value !== yesterday;
+  return (
+    <div className="flex flex-wrap items-center gap-1.5">
+      <input type="hidden" name={name} value={value} />
+      {quick && today && (
+        <>
+          <button type="button" onClick={() => setValue(today)} className={chip(value === today)}>
+            Ma
+          </button>
+          <button type="button" onClick={() => setValue(yesterday)} className={chip(value === yesterday)}>
+            Tegnap
+          </button>
+        </>
+      )}
+      <label className={`relative cursor-pointer ${chip(Boolean(quick ? custom : value))}`}>
+        <CalendarDays aria-hidden size={16} />
+        {value && (!quick || custom) ? huDate(value) : quick ? "Másik nap" : "Válassz dátumot"}
+        <input
+          type="date"
+          value={value}
+          max={max}
+          onChange={(e) => setValue(e.target.value)}
+          aria-label="Dátum"
+          className="absolute inset-0 cursor-pointer opacity-0"
+        />
+      </label>
+      {optional && value && (
+        <button
+          type="button"
+          onClick={() => setValue("")}
+          aria-label="Dátum törlése"
+          className="flex size-10 items-center justify-center rounded-full bg-soft text-muted"
+        >
+          <X aria-hidden size={16} />
+        </button>
+      )}
     </div>
   );
 }

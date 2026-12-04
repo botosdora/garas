@@ -6,7 +6,10 @@ import { requireLedger } from "@/lib/session";
 import { ASSET_KIND_LABEL, loadGoals } from "@/lib/savings";
 import { todayIso } from "@/lib/dates";
 import { formatFt, formatNumber } from "@/lib/format";
-import { ArchiveAssetForm, AssetEditForm, WithdrawForm } from "../../Forms";
+import { AssetEditForm, WithdrawForm } from "../../Forms";
+import { archiveAsset } from "../../actions";
+import { DangerAction, MenuSheetRow, MoreMenu, SheetButton } from "@/components/sheet";
+import { ArrowUp, Pencil, Trash2 } from "lucide-react";
 
 export const metadata: Metadata = { title: "Megtakarítás · Garas" };
 
@@ -51,7 +54,25 @@ export default async function AssetPage({ params }: { params: Promise<{ id: stri
 
   return (
     <>
-      <SubPageHeader back="/megtakaritasok" title={asset.name} />
+      <SubPageHeader
+        back="/megtakaritasok"
+        title={asset.name}
+        action={
+          <MoreMenu title={asset.name}>
+            <MenuSheetRow icon={<Pencil aria-hidden size={19} />} label="Adatok szerkesztése">
+              <AssetEditForm asset={{ id, name: asset.name, maturity: asset.maturity_date, note: asset.note }} />
+            </MenuSheetRow>
+            <DangerAction
+              action={archiveAsset}
+              fields={{ id }}
+              icon={<Trash2 aria-hidden size={19} />}
+              label="Eszköz törlése"
+              confirmTitle={`Törlöd: ${asset.name}?`}
+              disabledHint={balance > 0 ? "Előbb vedd ki a rajta lévő pénzt (Kivétel)." : undefined}
+            />
+          </MoreMenu>
+        }
+      />
       <main className="flex flex-col gap-3.5 px-4 pt-3 pb-[110px]">
         <section className="flex flex-col gap-1 rounded-[28px] border border-hero-border bg-hero p-5 text-hero-ink">
           <span className="text-[13px] font-semibold text-hero-muted">{ASSET_KIND_LABEL[asset.kind] ?? "Egyéb"}</span>
@@ -64,30 +85,29 @@ export default async function AssetPage({ params }: { params: Promise<{ id: stri
         </section>
 
         {balance > 0 && (
-          <details className="group rounded-[28px] border border-card-border bg-card p-5">
-            <summary className="flex cursor-pointer list-none items-center justify-between text-[17px] font-extrabold">
-              Kivétel
-              <span className="text-xs font-bold text-muted group-open:hidden">lejárt, eladtam, kivettem ›</span>
-            </summary>
-            <div className="pt-4">
-              <WithdrawForm
-                assetId={id}
-                balance={balance}
-                accounts={accounts}
-                goals={goals.map((g) => ({ value: g.id, label: `${g.name} · ${formatFt(g.balance)}` }))}
-                defaultGoal={defaultGoal}
-                today={todayIso()}
-              />
-            </div>
-          </details>
+          <SheetButton
+            title="Kivétel"
+            label={
+              <>
+                <ArrowUp aria-hidden size={18} strokeWidth={2.6} />
+                Kivétel rögzítése
+              </>
+            }
+            className="flex h-12 items-center justify-center gap-2 rounded-[20px] border-[1.5px] border-line bg-card text-sm font-extrabold"
+          >
+            <WithdrawForm
+              assetId={id}
+              balance={balance}
+              accounts={accounts}
+              goals={goals.map((g) => ({ value: g.id, label: `${g.name} · ${formatFt(g.balance)}` }))}
+              defaultGoal={defaultGoal}
+              today={todayIso()}
+            />
+          </SheetButton>
         )}
-
-        <section className="flex flex-col gap-4 rounded-[28px] border border-card-border bg-card p-5">
-          <h2 className="text-[17px] font-extrabold">Adatok</h2>
-          <AssetEditForm asset={{ id, name: asset.name, maturity: asset.maturity_date, note: asset.note }} />
-        </section>
-
-        {balance === 0 && <ArchiveAssetForm id={id} />}
+        {asset.maturity_date && (
+          <p className="px-2 text-center text-xs text-muted">Lejárat: {asset.maturity_date.replaceAll("-", ". ")}.</p>
+        )}
         <p className="px-2 text-center text-xs text-muted">
           Félretenni a + gombbal tudsz, a „Félretétel” fülön.
         </p>

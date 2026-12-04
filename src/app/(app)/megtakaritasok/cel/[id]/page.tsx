@@ -7,7 +7,11 @@ import { requireLedger } from "@/lib/session";
 import { loadGoalHistory, loadGoals, loadHouse, monthLabel, monthlyIncome } from "@/lib/savings";
 import { daysBetween } from "@/lib/dates";
 import { formatFt, formatNumber } from "@/lib/format";
-import { ArchiveGoalForm, GoalEditForm } from "../../Forms";
+import { GoalEditForm } from "../../Forms";
+import { archiveGoal } from "../../actions";
+import { DangerAction, MenuLinkRow, MenuSheetRow, MoreMenu } from "@/components/sheet";
+import { ArrowLeftRight, Settings, Trash2 } from "lucide-react";
+import { formatFt as ft } from "@/lib/format";
 import { HouseCosts, HouseSettings, LoanCalculator } from "./House";
 import { GoalHistory } from "./GoalHistory";
 
@@ -36,12 +40,36 @@ export default async function GoalPage({ params }: { params: Promise<{ id: strin
         back="/megtakaritasok"
         title={goal.name}
         action={
-          <Link
-            href={`/rogzites?tipus=felretetel&cel=${goal.id}&vissza=${encodeURIComponent(`/megtakaritasok/cel/${goal.id}`)}`}
-            className="flex h-10 shrink-0 items-center rounded-full bg-hero px-3.5 text-[13px] font-extrabold text-neon"
-          >
-            + Félreteszek
-          </Link>
+          <div className="flex shrink-0 items-center gap-2">
+            <Link
+              href={`/rogzites?tipus=felretetel&cel=${goal.id}&vissza=${encodeURIComponent(`/megtakaritasok/cel/${goal.id}`)}`}
+              className="flex h-11 items-center rounded-full bg-hero px-3.5 text-[13px] font-extrabold text-neon"
+            >
+              + Félreteszek
+            </Link>
+            <MoreMenu title={goal.name}>
+              <MenuSheetRow icon={<Settings aria-hidden size={19} />} label="Cél beállításai">
+                <GoalEditForm goal={goal} />
+              </MenuSheetRow>
+              <MenuLinkRow
+                icon={<ArrowLeftRight aria-hidden size={19} />}
+                label="Meglévő pénz hozzárendelése"
+                href={`/megtakaritasok/atcsoportositas?hova=${goal.id}`}
+              />
+              <DangerAction
+                action={archiveGoal}
+                fields={{ id: goal.id }}
+                icon={<Trash2 aria-hidden size={19} />}
+                label="Cél törlése"
+                confirmTitle={`Törlöd ${goal.name.match(/^[aáeéiíoóöőuúüű]/i) ? "az" : "a"} ${goal.name} célt?`}
+                confirmBody={
+                  goal.balance > 0
+                    ? `A rajta lévő ${ft(goal.balance)} nem vész el: az általános megtakarításhoz kerül.`
+                    : undefined
+                }
+              />
+            </MoreMenu>
+          </div>
         }
       />
       <main className="flex flex-col gap-3.5 px-4 pt-3 pb-[110px]">
@@ -104,20 +132,6 @@ export default async function GoalPage({ params }: { params: Promise<{ id: strin
           </>
         )}
 
-        <Link
-          href={`/megtakaritasok/atcsoportositas?hova=${goal.id}`}
-          className="flex h-12 items-center justify-center rounded-[20px] border-[1.5px] border-line text-sm font-extrabold"
-        >
-          Meglévő pénz hozzárendelése
-        </Link>
-
-        <details className="rounded-[28px] border border-card-border bg-card p-5">
-          <summary className="cursor-pointer list-none text-[17px] font-extrabold">Cél beállításai ›</summary>
-          <div className="pt-4">
-            <GoalEditForm goal={goal} />
-          </div>
-        </details>
-        <ArchiveGoalForm id={goal.id} balance={goal.balance} />
       </main>
     </>
   );
