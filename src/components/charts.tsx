@@ -76,7 +76,7 @@ export function HalfGauge({ pct, color, label }: { pct: number; color: string; l
  * Téglánként épülő ház: alulról felfelé, soronként váltakozó kötésben.
  * Minden tégla a cél egy-egy részét jelenti; a teli téglák a haladást mutatják.
  */
-export function BrickHouse({ pct, label }: { pct: number; label: string }) {
+export function BrickHouse({ pct, label, width = 150 }: { pct: number; label: string; width?: number }) {
   const rows = 6;
   const bricks: { x: number; y: number; w: number }[] = [];
   for (let row = 0; row < rows; row++) {
@@ -89,9 +89,9 @@ export function BrickHouse({ pct, label }: { pct: number; label: string }) {
       x += w + 2;
     }
   }
-  const filled = Math.round(clamp(pct) * bricks.length);
+  const filled = Math.floor(clamp(pct) * bricks.length);
   return (
-    <svg width="150" height="130" viewBox="0 0 150 130" role="img" aria-label={label}>
+    <svg width={width} height={(width * 130) / 150} viewBox="0 0 150 130" role="img" aria-label={label}>
       <line x1="4" y1="122" x2="146" y2="122" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
       <rect x="104" y="26" width="12" height="22" fill="none" style={{ stroke: "var(--faint)" }} strokeWidth="1.5" strokeDasharray="3 3" />
       <path d="M12 46 L75 8 L138 46" fill="none" style={{ stroke: "var(--faint)" }} strokeWidth="2.5" strokeLinejoin="round" strokeDasharray="5 4" />
@@ -125,3 +125,6 @@ export function Sparkline({ values, label }: { values: number[]; label: string }
     </svg>
   );
 }
+
+/** A ház téglái összesen (a „X tégla a Y-ből” felirathoz). */
+export const BRICK_COUNT = 33;

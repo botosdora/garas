@@ -1,0 +1,83 @@
+import type { Metadata } from "next";
+import { notFound } from "next/navigation";
+import { SubPageHeader } from "@/components/SubPageHeader";
+import { createClient } from "@/lib/supabase/server";
+import { requireLedger } from "@/lib/session";
+import { ASSET_KIND_LABEL, loadGoals } from "@/lib/savings";
+import { todayIso } from "@/lib/dates";
+import { formatFt, formatNumber } from "@/lib/format";
+import { ArchiveAssetForm, AssetEditForm, WithdrawForm } from "../../Forms";
+
+export const metadata: Metadata = { title: "Megtakarítás · Garas" };
+
+export default async function AssetPage({ params }: { params: Promise<{ id: string }> }) {
+  const { id } = await params;
+  if (!/^[0-9a-f-]{36}$/i.test(id)) notFound();
+  const { ledger } = await requireLedger();
+  const supabase = await createClient();
+  const [assetRes, balRes, accRes, goals] = await Promise.all([
+    supabase
+      .from("savings_assets")
+      .select("id, name, kind, maturity_date, note")
+      .eq("id", id)
+      .eq("ledger_id", ledger.ledger_id)
+      .is("archived_at", null)
+      .maybeSingle(),
+    supabase.rpc("asset_balances", { p_ledger_id: ledger.ledger_id }),
+    supabase.from("accounts").select("id, name, kind").eq("ledger_id", ledger.ledger_id).is("archived_at", null),
+    loadGoals(ledger.ledger_id),
+  ]);
+  const asset = assetRes.data;
+  if (!asset) notFound();
+  const bal = balRes.data?.find((a) => a.asset_id === id);
+  const balance = bal?.balance ?? 0;
+  const earned = bal?.earned ?? 0;
+  const accounts = (accRes.data ?? [])
+    .sort((a, b) => (a.kind === "checking" ? -1 : 1) - (b.kind === "checking" ? -1 : 1))
+    .map((a) => ({ value: a.id, label: a.name }));
+
+  return (
+    <>
+      <SubPageHeader back="/megtakaritasok" title={asset.name} />
+      <main className="flex flex-col gap-3.5 px-4 pt-3 pb-[110px]">
+        <section className="flex flex-col gap-1 rounded-[28px] border border-hero-border bg-hero p-5 text-hero-ink">
+          <span className="text-[13px] font-semibold text-hero-muted">{ASSET_KIND_LABEL[asset.kind] ?? "Egyéb"}</span>
+          <span className="font-display text-4xl font-semibold tracking-[-0.03em]">{formatFt(balance)}</span>
+          {earned !== 0 && (
+            <span className="text-[13px] text-hero-muted">
+              Eddigi hozam: <b className="text-neon">+{formatNumber(earned)} Ft</b>
+            </span>
+          )}
+        </section>
+
+        {balance > 0 && (
+          <details className="group rounded-[28px] border border-card-border bg-card p-5">
+            <summary className="flex cursor-pointer list-none items-center justify-between text-[17px] font-extrabold">
+              Kivétel
+              <span className="text-xs font-bold text-muted group-open:hidden">lejárt, eladtam, kivettem ›</span>
+            </summary>
+            <div className="pt-4">
+              <WithdrawForm
+                assetId={id}
+                balance={balance}
+                accounts={accounts}
+                goals={goals.map((g) => ({ value: g.id, label: `${g.name} · ${formatFt(g.balance)}` }))}
+                today={todayIso()}
+              />
+            </div>
+          </details>
+        )}
+
+        <section className="flex flex-col gap-4 rounded-[28px] border border-card-border bg-card p-5">
+          <h2 className="text-[17px] font-extrabold">Adatok</h2>
+          <AssetEditForm asset={{ id, name: asset.name, maturity: asset.maturity_date, note: asset.note }} />
+        </section>
+
+        {balance === 0 && <ArchiveAssetForm id={id} />}
+        <p className="px-2 text-center text-xs text-muted">
+          Félretenni a + gombbal tudsz, a „Félretétel” fülön.
+        </p>
+      </main>
+    </>
+  );
+}

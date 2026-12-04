@@ -48,6 +48,7 @@ export function QuickEntry({
   goals,
   backTo,
   initial,
+  preset,
 }: {
   today: string;
   categories: Category[];
@@ -57,9 +58,10 @@ export function QuickEntry({
   goals: { id: string; name: string; kind: string }[];
   backTo: string;
   initial: EntryInitial | null;
+  preset?: { kind: Kind; goalId: string | null };
 }) {
   const router = useRouter();
-  const [kind, setKind] = useState<Kind>(initial?.kind ?? "expense");
+  const [kind, setKind] = useState<Kind>(initial?.kind ?? preset?.kind ?? "expense");
   const [amount, setAmount] = useState(initial ? String(initial.amount) : "");
   const [categoryId, setCategoryId] = useState<string | null>(initial?.topId ?? null);
   const [subId, setSubId] = useState<string | null>(initial?.subId ?? null);
@@ -68,7 +70,7 @@ export function QuickEntry({
   const [note, setNote] = useState(initial?.note ?? "");
   const [showNote, setShowNote] = useState(false);
   const [assetId, setAssetId] = useState<string | null>(initial?.assetId ?? assets[0]?.id ?? null);
-  const [goalId, setGoalId] = useState<string | null>(initial?.goalId ?? null);
+  const [goalId, setGoalId] = useState<string | null>(initial?.goalId ?? preset?.goalId ?? null);
   const [message, setMessage] = useState<{ ok: boolean; text: string } | null>(null);
   const [pending, startTransition] = useTransition();
 

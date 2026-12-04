@@ -1,0 +1,119 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import { notFound } from "next/navigation";
+import { SubPageHeader } from "@/components/SubPageHeader";
+import { BRICK_COUNT, BrickHouse, HalfGauge } from "@/components/charts";
+import { requireLedger } from "@/lib/session";
+import { loadGoals, loadHouse, monthLabel, monthlyIncome } from "@/lib/savings";
+import { daysBetween } from "@/lib/dates";
+import { formatFt, formatNumber } from "@/lib/format";
+import { ArchiveGoalForm, GoalEditForm } from "../../Forms";
+import { HouseCosts, HouseSettings, LoanCalculator } from "./House";
+
+export const metadata: Metadata = { title: "Cél · Garas" };
+
+export default async function GoalPage({ params }: { params: Promise<{ id: string }> }) {
+  const { id } = await params;
+  const { ledger } = await requireLedger();
+  const goals = await loadGoals(ledger.ledger_id);
+  const goal = goals.find((g) => g.id === id);
+  if (!goal) notFound();
+  const isHouse = goal.kind === "house";
+  const [house, income] = isHouse
+    ? await Promise.all([loadHouse(ledger.ledger_id, id), monthlyIncome(ledger.ledger_id, ledger.month_start_day)])
+    : [null, 0];
+  const pctLabel = `${Math.round(goal.pct * 100)}%`;
+  const filled = Math.floor(goal.pct * BRICK_COUNT);
+  const monthsDiff =
+    goal.planDate && goal.paceDate ? Math.round(daysBetween(goal.paceDate, goal.planDate) / 30.4) : null;
+
+  return (
+    <>
+      <SubPageHeader
+        back="/megtakaritasok"
+        title={goal.name}
+        action={
+          <Link
+            href={`/rogzites?tipus=felretetel&cel=${goal.id}&vissza=${encodeURIComponent(`/megtakaritasok/cel/${goal.id}`)}`}
+            className="flex h-10 shrink-0 items-center rounded-full bg-hero px-3.5 text-[13px] font-extrabold text-neon"
+          >
+            + Félreteszek
+          </Link>
+        }
+      />
+      <main className="flex flex-col gap-3.5 px-4 pt-3 pb-[110px]">
+        {/* Haladás */}
+        <section className="flex flex-col items-center gap-2.5 rounded-[28px] bg-accent-soft px-[18px] pt-[18px] pb-5 text-center">
+          {isHouse ? (
+            <BrickHouse pct={goal.pct} label={`${goal.name}: ${pctLabel}`} width={300} />
+          ) : (
+            <span className="origin-top scale-[1.6] pb-8">
+              <HalfGauge pct={goal.pct} color="var(--accent)" label={`${goal.name}: ${pctLabel}`} />
+            </span>
+          )}
+          <span className="font-display text-[44px] leading-none font-semibold tracking-[-0.03em]">{pctLabel}</span>
+          <span className="text-sm font-bold">
+            {formatNumber(goal.balance)} / {goal.target ? formatFt(goal.target) : "–"}
+          </span>
+          {isHouse && goal.target ? (
+            <span className="text-xs text-muted">
+              {filled} tégla a {BRICK_COUNT}-ből · 1 tégla ≈ {formatFt(Math.round(goal.target / BRICK_COUNT / 1000) * 1000)}
+            </span>
+          ) : null}
+          {goal.deadline && <span className="text-xs font-bold text-warn">Határidő: {monthLabel(goal.deadline)}</span>}
+        </section>
+
+        {/* Mikor lesz meg */}
+        <section className="grid grid-cols-2 gap-2.5">
+          <div className="flex flex-col gap-1 rounded-[22px] border border-hero-border bg-hero p-4 text-hero-ink">
+            <span className="text-xs font-semibold text-hero-muted">Terv szerint</span>
+            <span className="font-display text-xl font-semibold text-neon">
+              {goal.planDate ? monthLabel(goal.planDate) : "–"}
+            </span>
+            <span className="text-[11px] text-hero-muted">
+              {goal.monthlyPlan ? `havi ${formatNumber(goal.monthlyPlan)} Ft-tal` : "add meg a havi tervet lent"}
+            </span>
+          </div>
+          <div className="flex flex-col gap-1 rounded-[22px] border border-card-border bg-card p-4">
+            <span className="text-xs font-semibold text-muted">Az eddigi tempóval</span>
+            <span className="font-display text-xl font-semibold">{goal.paceDate ? monthLabel(goal.paceDate) : "–"}</span>
+            <span
+              className={`text-[11px] font-bold ${monthsDiff !== null && monthsDiff > 0 ? "text-olive" : monthsDiff !== null && monthsDiff < 0 ? "text-warn" : "text-muted"}`}
+            >
+              {goal.paceMonthly === 0
+                ? "még nincs elég adat"
+                : monthsDiff === null || monthsDiff === 0
+                  ? `havi ~${formatNumber(goal.paceMonthly)} Ft`
+                  : monthsDiff > 0
+                    ? `${monthsDiff} hónappal hamarabb`
+                    : `${-monthsDiff} hónappal később`}
+            </span>
+          </div>
+        </section>
+
+        {isHouse && house && (
+          <>
+            <HouseSettings goalId={id} house={house} />
+            <HouseCosts goalId={id} costs={house.costs} total={house.costsTotal} price={house.price} />
+            <LoanCalculator goalId={id} loan={house.loan} years={house.loanYears} rate={house.loanRate} income={income} />
+          </>
+        )}
+
+        <Link
+          href={`/megtakaritasok/atcsoportositas?hova=${goal.id}`}
+          className="flex h-12 items-center justify-center rounded-[20px] border-[1.5px] border-line text-sm font-extrabold"
+        >
+          Meglévő pénz hozzárendelése
+        </Link>
+
+        <details className="rounded-[28px] border border-card-border bg-card p-5">
+          <summary className="cursor-pointer list-none text-[17px] font-extrabold">Cél beállításai ›</summary>
+          <div className="pt-4">
+            <GoalEditForm goal={goal} />
+          </div>
+        </details>
+        <ArchiveGoalForm id={goal.id} balance={goal.balance} />
+      </main>
+    </>
+  );
+}

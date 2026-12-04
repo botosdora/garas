@@ -9,9 +9,9 @@ export const metadata: Metadata = { title: "Új tétel · Garas" };
 export default async function QuickEntryPage({
   searchParams,
 }: {
-  searchParams: Promise<{ id?: string; vissza?: string }>;
+  searchParams: Promise<{ id?: string; vissza?: string; tipus?: string; cel?: string }>;
 }) {
-  const { id: editId, vissza } = await searchParams;
+  const { id: editId, vissza, tipus, cel } = await searchParams;
   const { ledger } = await requireLedger();
   const supabase = await createClient();
   const id = ledger.ledger_id;
@@ -89,6 +89,10 @@ export default async function QuickEntryPage({
       assets={assets.data ?? []}
       goals={goals.data ?? []}
       backTo={backTo}
+      preset={{
+        kind: tipus === "felretetel" ? "saving" : tipus === "bevetel" ? "income" : "expense",
+        goalId: (goals.data ?? []).some((g) => g.id === cel) ? cel! : null,
+      }}
       initial={
         editing
           ? {

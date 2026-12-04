@@ -63,11 +63,17 @@ szakszavak nélkül magyarázz, és amit lehet, csináld meg helyette.
    kijelentkezés. **Kiadások** (`src/lib/expenses.ts`, `kiadasok/ExpensesView.tsx`): hónapváltó
    (`?ho=` a pénzügyi hónap kezdete), „Rendszeres nélkül”, kördiagram lefúrással
    alkategóriákra, tételek naponként; tételre koppintva szerkesztés/törlés
-   (`/rogzites?id=…&vissza=…`). A Megtakarítások, Vagyon még „Hamarosan” oldalak.
+   (`/rogzites?id=…&vissza=…`). **Megtakarítások** (`src/lib/savings.ts`, `megtakaritasok/`):
+   összesítő, célok (ház + egyszerű, `cel/[id]`, a ház oldalán összetétel, járulékos
+   költségek súgóval, hitel-kalkulátor), eszközök (`eszkoz/uj`, `eszkoz/[id]` kivétellel),
+   átcsoportosítás, napló. Közös űrlapelemek: `src/components/forms.tsx` (`ActionForm` +
+   szerveroldali művelet `{done, to}` válasszal). `/rogzites?tipus=felretetel&cel=…` előre
+   kiválasztja a célt. **Szabály:** a számla nélküli félretétel (`account_id` null) egy eszköz
+   kezdő egyenlege, a havi számokból kimarad. A Vagyon még „Hamarosan” oldal.
    Élesen, valós adatbázissal fut; a regisztráció működik.
-4. Következik: megtakarítások + ház → vagyon → fiókom (rendszeres tételek,
+4. Következik: vagyon → fiókom (rendszeres tételek,
    kategóriák, keretek, kezdő egyenlegek, hónap kezdőnapja) → értesítések; a rögzítésben
-   még hiányzik a kivétel, átcsoportosítás, egyeztetés; a Kiadásokon a keresés (a vázlaton van) és a
+   még hiányzik az egyeztetés; a hitel-kalkulátor a rendszeres bevételekből számol (Fiókom); a Kiadásokon a keresés (a vázlaton van) és a
    keretek külön nézete.
 
 Megjegyzések:

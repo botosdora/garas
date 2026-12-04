@@ -32,7 +32,7 @@ export async function loadOverview(ledgerId: string, startDay: number) {
   const [txRes, recRes, catRes, budRes, accRes, assetRes, goalRes, gbRes, gtRes, snapRes] = await Promise.all([
     supabase
       .from("transactions")
-      .select("kind, amount, category_id, occurred_on")
+      .select("kind, amount, category_id, occurred_on, account_id")
       .eq("ledger_id", ledgerId)
       .gte("occurred_on", period.start)
       .lte("occurred_on", period.end),
@@ -89,7 +89,7 @@ export async function loadOverview(ledgerId: string, startDay: number) {
     else if (t.kind === "expense") {
       spentSoFar += t.amount;
       addSpent(t.category_id, t.amount);
-    } else if (t.kind === "saving") saved += t.amount;
+    } else if (t.kind === "saving" && t.account_id) saved += t.amount; // számla nélküli = kezdő egyenleg
   }
 
   const upcoming: { name: string; kind: string; amount: number; occursOn: string }[] = [];
