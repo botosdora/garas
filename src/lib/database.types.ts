@@ -712,6 +712,7 @@ export type Database = {
           occurred_on: string
           principal: number | null
           signed_amount: number | null
+          to_account_id: string | null
           to_goal_id: string | null
         }
         ComputedFields: never
@@ -730,6 +731,7 @@ export type Database = {
           occurred_on?: string
           principal?: number | null
           signed_amount?: number | null
+          to_account_id?: string | null
           to_goal_id?: string | null
         }
         Update: {
@@ -747,6 +749,7 @@ export type Database = {
           occurred_on?: string
           principal?: number | null
           signed_amount?: number | null
+          to_account_id?: string | null
           to_goal_id?: string | null
         }
         Relationships: [
@@ -783,6 +786,13 @@ export type Database = {
             columns: ["ledger_id"]
             isOneToOne: false
             referencedRelation: "ledgers"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "transactions_to_account_id_fkey"
+            columns: ["to_account_id"]
+            isOneToOne: false
+            referencedRelation: "accounts"
             referencedColumns: ["id"]
           },
           {

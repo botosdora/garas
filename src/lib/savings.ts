@@ -227,7 +227,7 @@ export async function loadGoalHistory(ledgerId: string, goalId: string) {
   const { data, error } = await supabase
     .from("transactions")
     .select(
-      "id, kind, amount, principal, occurred_on, created_at, account_id, goal_id, to_goal_id, note, asset:savings_assets(name), account:accounts(name), goal:goals!transactions_goal_id_fkey(name), to_goal:goals!transactions_to_goal_id_fkey(name)",
+      "id, kind, amount, principal, occurred_on, created_at, account_id, goal_id, to_goal_id, note, asset:savings_assets(name), account:accounts!transactions_account_id_fkey(name), goal:goals!transactions_goal_id_fkey(name), to_goal:goals!transactions_to_goal_id_fkey(name)",
     )
     .eq("ledger_id", ledgerId)
     .in("kind", ["saving", "withdrawal", "reallocation"])
