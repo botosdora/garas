@@ -6,10 +6,30 @@ import { QuickEntry } from "./QuickEntry";
 
 export const metadata: Metadata = { title: "Új tétel · Garas" };
 
-export default async function QuickEntryPage() {
+export default async function QuickEntryPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ id?: string; vissza?: string }>;
+}) {
+  const { id: editId, vissza } = await searchParams;
   const { ledger } = await requireLedger();
   const supabase = await createClient();
   const id = ledger.ledger_id;
+
+  // Szerkesztésnél a meglévő tétel (csak kiadás, bevétel, félretétel szerkeszthető itt).
+  const editing = editId && /^[0-9a-f-]{36}$/i.test(editId)
+    ? (
+        await supabase
+          .from("transactions")
+          .select("id, kind, amount, occurred_on, category_id, account_id, asset_id, goal_id, note")
+          .eq("id", editId)
+          .eq("ledger_id", id)
+          .in("kind", ["expense", "income", "saving"])
+          .maybeSingle()
+      ).data
+    : null;
+  // Csak a saját oldalainkra lépünk vissza.
+  const backTo = vissza && vissza.startsWith("/") && !vissza.startsWith("//") ? vissza : "/";
 
   const [cats, accounts, assets, goals, recent] = await Promise.all([
     supabase
@@ -68,6 +88,23 @@ export default async function QuickEntryPage() {
       cashAccountId={cash?.id ?? null}
       assets={assets.data ?? []}
       goals={goals.data ?? []}
+      backTo={backTo}
+      initial={
+        editing
+          ? {
+              id: editing.id,
+              kind: editing.kind as "expense" | "income" | "saving",
+              amount: editing.amount,
+              occurredOn: editing.occurred_on,
+              topId: all.find((c) => c.id === editing.category_id)?.parent_id ?? editing.category_id,
+              subId: all.find((c) => c.id === editing.category_id)?.parent_id ? editing.category_id : null,
+              cash: !!cash && editing.account_id === cash.id,
+              assetId: editing.asset_id,
+              goalId: editing.goal_id,
+              note: editing.note ?? "",
+            }
+          : null
+      }
     />
   );
 }

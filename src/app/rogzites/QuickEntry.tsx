@@ -3,11 +3,11 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
-import { CalendarDays, Coins, CreditCard, Delete, House, LoaderCircle, PencilLine, PiggyBank, X } from "lucide-react";
+import { CalendarDays, Coins, CreditCard, Delete, House, LoaderCircle, PencilLine, PiggyBank, Trash2, X } from "lucide-react";
 import { showToast } from "@/components/Toast";
 import { CategoryIcon } from "@/components/CategoryIcon";
 import { formatNumber, formatShortDate } from "@/lib/format";
-import { saveEntry } from "./actions";
+import { deleteEntry, saveEntry } from "./actions";
 
 type Category = {
   id: string;
@@ -18,6 +18,19 @@ type Category = {
 };
 
 type Kind = "expense" | "income" | "saving";
+
+export type EntryInitial = {
+  id: string;
+  kind: Kind;
+  amount: number;
+  occurredOn: string;
+  topId: string | null;
+  subId: string | null;
+  cash: boolean;
+  assetId: string | null;
+  goalId: string | null;
+  note: string;
+};
 const KINDS: { kind: Kind; label: string }[] = [
   { kind: "expense", label: "Kiadás" },
   { kind: "income", label: "Bevétel" },
@@ -33,6 +46,8 @@ export function QuickEntry({
   cashAccountId,
   assets,
   goals,
+  backTo,
+  initial,
 }: {
   today: string;
   categories: Category[];
@@ -40,18 +55,20 @@ export function QuickEntry({
   cashAccountId: string | null;
   assets: { id: string; name: string }[];
   goals: { id: string; name: string; kind: string }[];
+  backTo: string;
+  initial: EntryInitial | null;
 }) {
   const router = useRouter();
-  const [kind, setKind] = useState<Kind>("expense");
-  const [amount, setAmount] = useState("");
-  const [categoryId, setCategoryId] = useState<string | null>(null);
-  const [subId, setSubId] = useState<string | null>(null);
-  const [cash, setCash] = useState(false);
-  const [date, setDate] = useState(today);
-  const [note, setNote] = useState("");
+  const [kind, setKind] = useState<Kind>(initial?.kind ?? "expense");
+  const [amount, setAmount] = useState(initial ? String(initial.amount) : "");
+  const [categoryId, setCategoryId] = useState<string | null>(initial?.topId ?? null);
+  const [subId, setSubId] = useState<string | null>(initial?.subId ?? null);
+  const [cash, setCash] = useState(initial?.cash ?? false);
+  const [date, setDate] = useState(initial?.occurredOn ?? today);
+  const [note, setNote] = useState(initial?.note ?? "");
   const [showNote, setShowNote] = useState(false);
-  const [assetId, setAssetId] = useState<string | null>(assets[0]?.id ?? null);
-  const [goalId, setGoalId] = useState<string | null>(null);
+  const [assetId, setAssetId] = useState<string | null>(initial?.assetId ?? assets[0]?.id ?? null);
+  const [goalId, setGoalId] = useState<string | null>(initial?.goalId ?? null);
   const [message, setMessage] = useState<{ ok: boolean; text: string } | null>(null);
   const [pending, startTransition] = useTransition();
 
@@ -94,6 +111,7 @@ export function QuickEntry({
     if (!canSave) return;
     startTransition(async () => {
       const res = await saveEntry({
+        id: initial?.id ?? null,
         kind,
         amount: n,
         occurredOn: date,
@@ -105,8 +123,22 @@ export function QuickEntry({
       });
       if (res.ok) {
         // Mentés után vissza a főoldalra, ott egy rövid üzenet jelzi a sikert.
-        showToast(`${KINDS.find((k) => k.kind === kind)?.label} mentve`);
-        router.replace("/");
+        showToast(initial ? "Módosítva" : `${KINDS.find((k) => k.kind === kind)?.label} mentve`);
+        router.replace(backTo);
+      } else {
+        setMessage({ ok: false, text: res.error });
+      }
+    });
+  }
+
+  function remove() {
+    if (!initial || pending) return;
+    if (!window.confirm("Biztosan törlöd ezt a tételt?")) return;
+    startTransition(async () => {
+      const res = await deleteEntry(initial.id);
+      if (res.ok) {
+        showToast("Törölve");
+        router.replace(backTo);
       } else {
         setMessage({ ok: false, text: res.error });
       }
@@ -121,7 +153,7 @@ export function QuickEntry({
       <section className="flex flex-col gap-3.5 rounded-[28px] border border-hero-border bg-hero px-3.5 pt-3.5 pb-[18px] text-hero-ink">
         <div className="flex items-center gap-2">
           <Link
-            href="/"
+            href={backTo}
             aria-label="Bezárás"
             className="flex size-10 shrink-0 items-center justify-center rounded-full bg-hero-track"
           >
@@ -143,6 +175,17 @@ export function QuickEntry({
               </button>
             ))}
           </div>
+          {initial && (
+            <button
+              type="button"
+              onClick={remove}
+              disabled={pending}
+              aria-label="Tétel törlése"
+              className="flex size-10 shrink-0 items-center justify-center rounded-full bg-hero-track text-[#FF8A80]"
+            >
+              <Trash2 aria-hidden size={18} strokeWidth={2.2} />
+            </button>
+          )}
         </div>
         <div className="flex flex-col items-center gap-1.5 pt-1.5" aria-live="polite">
           <span className="font-display text-[46px] leading-none font-semibold tracking-[-0.03em]">
@@ -322,7 +365,9 @@ export function QuickEntry({
             ? "Írj be egy összeget"
             : kind !== "saving" && !current
               ? "Válassz kategóriát"
-              : "Mentés"}
+              : initial
+                ? "Módosítás mentése"
+                : "Mentés"}
       </button>
     </div>
   );

@@ -60,11 +60,15 @@ szakszavak nélkül magyarázz, és amit lehet, csináld meg helyette.
    belépés, regisztráció meghívókóddal, elfelejtett jelszó (`/auth/callback`,
    `/auth/uj-jelszo`), alsó menü, **főoldal** valós számításokkal (`src/lib/overview.ts`),
    **gyors rögzítés** (`/rogzites`: kiadás, bevétel, félretétel), Fiókom: megjelenés és
-   kijelentkezés. A Kiadások, Megtakarítások, Vagyon még „Hamarosan” oldalak.
+   kijelentkezés. **Kiadások** (`src/lib/expenses.ts`, `kiadasok/ExpensesView.tsx`): hónapváltó
+   (`?ho=` a pénzügyi hónap kezdete), „Rendszeres nélkül”, kördiagram lefúrással
+   alkategóriákra, tételek naponként; tételre koppintva szerkesztés/törlés
+   (`/rogzites?id=…&vissza=…`). A Megtakarítások, Vagyon még „Hamarosan” oldalak.
    Élesen, valós adatbázissal fut; a regisztráció működik.
-4. Következik: kiadások → megtakarítások + ház → vagyon → fiókom (rendszeres tételek,
+4. Következik: megtakarítások + ház → vagyon → fiókom (rendszeres tételek,
    kategóriák, keretek, kezdő egyenlegek, hónap kezdőnapja) → értesítések; a rögzítésben
-   még hiányzik a kivétel, átcsoportosítás, egyeztetés, és a tételek szerkesztése/törlése.
+   még hiányzik a kivétel, átcsoportosítás, egyeztetés; a Kiadásokon a keresés (a vázlaton van) és a
+   keretek külön nézete.
 
 Megjegyzések:
 - Töltés: `src/app/(app)/loading.tsx` és `src/app/rogzites/loading.tsx` vázakat mutat

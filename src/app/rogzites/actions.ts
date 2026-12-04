@@ -5,6 +5,8 @@ import { createClient } from "@/lib/supabase/server";
 import { requireLedger } from "@/lib/session";
 
 export type EntryInput = {
+  /** ha meg van adva, egy meglévő tételt módosítunk */
+  id?: string | null;
   kind: "expense" | "income" | "saving";
   amount: number;
   occurredOn: string;
@@ -45,8 +47,7 @@ export async function saveEntry(input: EntryInput): Promise<EntryResult> {
   if (checks.includes(false)) return { ok: false, error: "Valami nem stimmel, frissítsd az oldalt." };
 
   const supabase = await createClient();
-  const { error } = await supabase.from("transactions").insert({
-    ledger_id: ledger.ledger_id,
+  const row = {
     kind: input.kind,
     amount,
     occurred_on: input.occurredOn,
@@ -55,9 +56,21 @@ export async function saveEntry(input: EntryInput): Promise<EntryResult> {
     asset_id: input.kind === "saving" ? input.assetId : null,
     goal_id: input.kind === "saving" ? input.goalId : null,
     note: input.note.trim().slice(0, 500) || null,
-  });
+  };
+  const { error } = input.id
+    ? await supabase.from("transactions").update(row).eq("id", input.id).eq("ledger_id", ledger.ledger_id)
+    : await supabase.from("transactions").insert({ ...row, ledger_id: ledger.ledger_id });
   if (error) return { ok: false, error: "Nem sikerült menteni, próbáld újra." };
 
+  revalidatePath("/", "layout");
+  return { ok: true };
+}
+
+export async function deleteEntry(id: string): Promise<EntryResult> {
+  const { ledger } = await requireLedger();
+  const supabase = await createClient();
+  const { error } = await supabase.from("transactions").delete().eq("id", id).eq("ledger_id", ledger.ledger_id);
+  if (error) return { ok: false, error: "Nem sikerült törölni, próbáld újra." };
   revalidatePath("/", "layout");
   return { ok: true };
 }
