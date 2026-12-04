@@ -8,6 +8,7 @@ import { formatNumber } from "@/lib/format";
 import { signOut } from "@/app/(auth)/actions";
 import { AppearanceForm } from "./AppearanceForm";
 import { MonthStartForm, NameForm } from "./FinanceForms";
+import { Notifications } from "./Notifications";
 
 export const metadata: Metadata = { title: "Fiókom · Garas" };
 
@@ -119,12 +120,17 @@ export default async function AccountPage() {
           </details>
         </section>
 
-        <section className="flex flex-col gap-1.5 rounded-[28px] border border-card-border bg-card p-5">
-          <h2 className="text-[17px] font-extrabold">Értesítések</h2>
-          <p className="text-sm text-muted">
-            Hamarosan: napi emlékeztető, keret 75% és 100%, havi összefoglaló, cél mérföldkövek.
-          </p>
-        </section>
+        <Notifications
+          vapidKey={process.env.VAPID_PUBLIC_KEY ?? null}
+          prefs={{
+            notify_daily: profile?.notify_daily ?? true,
+            notify_budget: profile?.notify_budget ?? true,
+            notify_monthly_summary: profile?.notify_monthly_summary ?? true,
+            notify_goal_milestone: profile?.notify_goal_milestone ?? true,
+            notify_goal_behind: profile?.notify_goal_behind ?? false,
+            daily_reminder_time: profile?.daily_reminder_time ?? "21:00",
+          }}
+        />
 
         <section className="flex flex-col rounded-[28px] border border-card-border bg-card px-[18px] pt-3 pb-3">
           <h2 className="pb-1 text-[17px] font-extrabold">Fiók</h2>

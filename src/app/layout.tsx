@@ -10,6 +10,7 @@ export const metadata: Metadata = {
   title: "Garas",
   description: "Személyes pénzügyek: kiadások, keretek, megtakarítások, célok.",
   appleWebApp: { capable: true, title: "Garas", statusBarStyle: "default" },
+  icons: { icon: "/icons/icon-192.png", apple: "/icons/apple-touch-180.png" },
 };
 
 export const viewport: Viewport = {

@@ -79,8 +79,17 @@ szakszavak nélkül magyarázz, és amit lehet, csináld meg helyette.
    főoldal kis görbéje a hónapvégi állapotot a tételekből számolja vissza
    (`totalsOn`, `recentMonthEnds`), nem a `net_worth_snapshots`-ból.
    Élesen, valós adatbázissal fut; a regisztráció működik.
-4. Következik: értesítések (push, Edge Functions + pg_cron; a `profiles.notify_*` mezők
-   már megvannak); a Kiadásokon a keresés (a vázlaton van) és a keretek külön nézete;
+4. **Értesítések** (0002 migráció): `push_subscriptions` (eszközök), `notification_log`
+   (kulcsonként egyszer küld), `private.run_notifications()` pg_cron-nal 15 percenként
+   (napi emlékeztető, keret 75/100%, havi összefoglaló, cél 25/50/75/100%, lemaradás),
+   a küldés pg_net-tel megy az app `/api/push` végpontjára (`x-push-secret`), ami a
+   `web-push`-sal titkosítva küld. Titkok: `private.push_config` (send_url, secret) az
+   adatbázisban, a Vercelen `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY`, `PUSH_SECRET`.
+   **Ingyenes Supabase-csomag:** a naplók takarítása `private.cleanup()` naponta 3:17-kor
+   (`notification_log` 60 nap, kivéve a `goal:` kulcsokat; `cron.job_run_details` 3 nap) –
+   új háttérfeladatnál is ügyelj a tárhelyre. PWA: `src/app/manifest.ts`, `public/sw.js`,
+   ideiglenes ikonok a `public/icons`-ban (a logóval cserélendők).
+5. Következik: logó (és vele az ikonok); a Kiadásokon a keresés (a vázlaton van) és a keretek külön nézete;
    adatmentés (export).
 
 Megjegyzések:
