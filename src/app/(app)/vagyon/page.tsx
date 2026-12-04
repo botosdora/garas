@@ -7,6 +7,9 @@ import { loadWealth, type WealthRange } from "@/lib/wealth";
 import { formatFt, formatNumber, formatShortDate } from "@/lib/format";
 import { ReconcileButton } from "./Reconcile";
 import { WealthChart } from "./WealthChart";
+import { TransferForm } from "./Transfer";
+import { SheetButton } from "@/components/sheet";
+import { ArrowLeftRight } from "lucide-react";
 
 export const metadata: Metadata = { title: "Vagyon · Garas" };
 
@@ -144,6 +147,23 @@ export default async function WealthPage({ searchParams }: { searchParams: Promi
               </li>
             ))}
           </ul>
+          {w.accounts.length > 1 && (
+            <SheetButton
+              title="Átvezetés"
+              className="mt-1 flex h-11 items-center justify-center gap-2 rounded-full border-[1.5px] border-line text-[13px] font-extrabold"
+              label={
+                <>
+                  <ArrowLeftRight aria-hidden size={16} /> Átvezetés (pl. készpénzfelvétel)
+                </>
+              }
+            >
+              <TransferForm
+                accounts={w.accounts.map((a) => ({ value: a.id, label: a.name, kind: a.kind }))}
+                today={w.today}
+                recent={w.recentTransfers}
+              />
+            </SheetButton>
+          )}
           <p className="pt-1 text-xs text-muted">
             Ha az app mást mutat, mint a bankod (pl. kimaradt egy tétel, vagy most indulsz), az Egyeztetéssel beírhatod a
             valós összeget.

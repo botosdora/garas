@@ -80,7 +80,10 @@ szakszavak nélkül magyarázz, és amit lehet, csináld meg helyette.
    teljes vagyon, görbe (fél év / 1 év / mind), megoszlás, számlák **egyeztetéssel**
    (`adjustment` tétel, ezzel adható meg a kezdő egyenleg is), célok szerint. A görbe és a
    főoldal kis görbéje a hónapvégi állapotot a tételekből számolja vissza
-   (`totalsOn`, `recentMonthEnds`), nem a `net_worth_snapshots`-ból.
+   (`totalsOn`, `recentMonthEnds`), nem a `net_worth_snapshots`-ból. **Átvezetés** (0003:
+   `transfer` tétel, `to_account_id`; pl. készpénzfelvétel) a Vagyon számlák kártyáján.
+   Figyelem: a `transactions`→`accounts` beágyazásnál két kapcsolat van, mindig
+   `accounts!transactions_account_id_fkey(...)` formában írd.
    Élesen, valós adatbázissal fut; a regisztráció működik.
 4. **Értesítések** (0002 migráció): `push_subscriptions` (eszközök), `notification_log`
    (kulcsonként egyszer küld), `private.run_notifications()` pg_cron-nal 15 percenként

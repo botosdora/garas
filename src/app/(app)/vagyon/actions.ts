@@ -39,3 +39,40 @@ export async function reconcile(_p: ActionState, f: FormData): Promise<ActionSta
   revalidatePath("/", "layout");
   return { done: `Egyeztetve (${diff > 0 ? "+" : "−"}${Math.abs(diff).toLocaleString("hu-HU")} Ft)` };
 }
+
+/** Átvezetés két számla között (pl. készpénzfelvétel). A vagyont nem változtatja. */
+export async function transfer(_p: ActionState, f: FormData): Promise<ActionState> {
+  const { ledger } = await requireLedger();
+  const from = String(f.get("from") ?? "");
+  const to = String(f.get("to") ?? "");
+  const amount = Number(String(f.get("amount") ?? "").replace(/\D/g, "") || 0);
+  const on = String(f.get("date") ?? "");
+  if (!from || !to || from === to) return { error: "Válassz két különböző számlát." };
+  if (amount <= 0 || amount > 99_999_999_999) return { error: "Add meg az összeget." };
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(on) || on > todayIso()) return { error: "Hibás dátum." };
+  const supabase = await createClient();
+  const { data: accs } = await supabase.from("accounts").select("id").eq("ledger_id", ledger.ledger_id).in("id", [from, to]);
+  if ((accs ?? []).length !== 2) return { error: "Ismeretlen számla, frissítsd az oldalt." };
+  const { error } = await supabase.from("transactions").insert({
+    ledger_id: ledger.ledger_id,
+    kind: "transfer",
+    amount,
+    account_id: from,
+    to_account_id: to,
+    occurred_on: on,
+    note: String(f.get("note") ?? "").trim().slice(0, 200) || null,
+  });
+  if (error) return { error: "Nem sikerült menteni, próbáld újra." };
+  revalidatePath("/", "layout");
+  return { done: "Átvezetés rögzítve" };
+}
+
+export async function deleteTransfer(_p: ActionState, f: FormData): Promise<ActionState> {
+  const { ledger } = await requireLedger();
+  const id = String(f.get("id") ?? "");
+  const supabase = await createClient();
+  const { error } = await supabase.from("transactions").delete().eq("id", id).eq("ledger_id", ledger.ledger_id).eq("kind", "transfer");
+  if (error) return { error: "Nem sikerült törölni." };
+  revalidatePath("/", "layout");
+  return { done: "Átvezetés törölve" };
+}

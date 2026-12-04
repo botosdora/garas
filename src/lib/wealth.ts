@@ -44,11 +44,17 @@ export async function loadWealth(ledgerId: string, startDay: number, range: Weal
   const err = [accRes, astRes, firstTx, lastAdj].find((r) => r.error)?.error;
   if (err) throw new Error(err.message);
 
-  const { data: accMeta } = await supabase
-    .from("accounts")
-    .select("id, kind, opening_date")
-    .eq("ledger_id", ledgerId)
-    .is("archived_at", null);
+  const [{ data: accMeta }, { data: transfers }] = await Promise.all([
+    supabase.from("accounts").select("id, kind, opening_date").eq("ledger_id", ledgerId).is("archived_at", null),
+    supabase
+      .from("transactions")
+      .select("id, amount, occurred_on, note, account_id, to_account_id")
+      .eq("ledger_id", ledgerId)
+      .eq("kind", "transfer")
+      .order("occurred_on", { ascending: false })
+      .order("created_at", { ascending: false })
+      .limit(5),
+  ]);
 
   const accounts = (accRes.data ?? [])
     .map((a) => ({
@@ -84,8 +90,19 @@ export async function loadWealth(ledgerId: string, startDay: number, range: Weal
   const previous = history.at(-1)?.total ?? null;
   const first = history[0]?.total ?? null;
 
+  const nameOf = (id: string | null) => accounts.find((a) => a.id === id)?.name ?? "?";
+  const recentTransfers = (transfers ?? []).map((t) => ({
+    id: t.id,
+    date: t.occurred_on,
+    amount: t.amount,
+    from: nameOf(t.account_id),
+    to: nameOf(t.to_account_id),
+    note: t.note,
+  }));
+
   return {
     today,
+    recentTransfers,
     total,
     free,
     saved,
