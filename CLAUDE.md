@@ -23,7 +23,7 @@ szakszavak nélkül magyarázz, és amit lehet, csináld meg helyette.
   részét, mielőtt Next-specifikus API-hoz nyúlsz.
 - Supabase (projekt ref: `eujnngiimzbbvvzjnrfe`): Postgres + RLS, Auth (e-mail/jelszó,
   meghívókóddal), később Edge Functions + pg_cron (értesítések, havi pillanatkép).
-- Vercel a `main` ágról.
+- Vercel a `main` ágról: https://garasoskodom.vercel.app
 - Környezeti változók: `SUPABASE_URL`, `SUPABASE_PUBLISHABLE_KEY` (app),
   `SUPABASE_ACCESS_TOKEN`, `SUPABASE_PROJECT_REF` (migrációk, típusok).
 
@@ -54,10 +54,10 @@ szakszavak nélkül magyarázz, és amit lehet, csináld meg helyette.
    (a Management API-n, `/v1/projects/{ref}/database/query`). Regisztrációs link:
    `/regisztracio?kod=XXXXXXXX`.
    **Auth beállítás még hátravan:** a tokennek nincs `project_admin_write` joga, így a
-   Site URL, a Redirect URL-ek (`<vercel cím>/**`, `http://localhost:3000/**`) és a magyar
+   Site URL, a Redirect URL-ek (`https://garasoskodom.vercel.app/**`, `http://localhost:3000/**`) és a magyar
    e-mail sablonok (megerősítés, jelszó-visszaállítás; `{{ .ConfirmationURL }}` linkkel,
    ami a `/auth/callback`-re visz) még nincsenek beállítva. Most a Site URL
-   `http://localhost:3000`. Ha megvan a jog: `npm run auth:config -- <vercel cím>`.
+   `http://localhost:3000`. Ha megvan a jog: `npm run auth:config -- https://garasoskodom.vercel.app` (vagy kézzel a Supabase felületén).
 3. Kész: téma (világos/sötét/rendszer, kiemelő szín témánként, `globals.css` változók),
    belépés, regisztráció meghívókóddal, elfelejtett jelszó (`/auth/callback`,
    `/auth/uj-jelszo`), alsó menü, **főoldal** valós számításokkal (`src/lib/overview.ts`),
