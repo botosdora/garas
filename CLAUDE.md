@@ -67,10 +67,13 @@ szakszavak nélkül magyarázz, és amit lehet, csináld meg helyette.
    egyenlegek a Vagyon › Egyeztetésen és a Megtakarítások › + Új eszközön mennek. **Kiadások** (`src/lib/expenses.ts`, `kiadasok/ExpensesView.tsx`): hónapváltó
    (`?ho=` a pénzügyi hónap kezdete), „Rendszeres nélkül”, kördiagram lefúrással
    alkategóriákra, tételek naponként; tételre koppintva szerkesztés/törlés
-   (`/rogzites?id=…&vissza=…`). **Megtakarítások** (`src/lib/savings.ts`, `megtakaritasok/`):
+   (`/rogzites?id=…&vissza=…`); **Bevétel fül** ugyanitt (`?tipus=bevetel`, ugyanaz a nézet
+   `kind` paraméterrel). **Megtakarítások** (`src/lib/savings.ts`, `megtakaritasok/`):
    összesítő, célok (ház + egyszerű, `cel/[id]`, a ház oldalán összetétel, járulékos
    költségek súgóval, hitel-kalkulátor), eszközök (`eszkoz/uj`, `eszkoz/[id]` kivétellel),
-   átcsoportosítás, napló. Közös űrlapelemek: `src/components/forms.tsx` (`ActionForm` +
+   átcsoportosítás, napló; a cél oldalán a cél **naplója** hónapokra bontva
+   (`loadGoalHistory`, `GoalHistory.tsx`: félretétel szerkeszthető, kivétel/átcsoportosítás
+   törölhető). Közös űrlapelemek: `src/components/forms.tsx` (`ActionForm` +
    szerveroldali művelet `{done, to}` válasszal). `/rogzites?tipus=felretetel&cel=…` előre
    kiválasztja a célt. **Szabály:** a számla nélküli félretétel (`account_id` null) egy eszköz
    kezdő egyenlege, a havi számokból kimarad. **Vagyon** (`src/lib/wealth.ts`, `vagyon/`):

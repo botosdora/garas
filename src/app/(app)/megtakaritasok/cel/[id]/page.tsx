@@ -4,11 +4,12 @@ import { notFound } from "next/navigation";
 import { SubPageHeader } from "@/components/SubPageHeader";
 import { BRICK_COUNT, BrickHouse, HalfGauge } from "@/components/charts";
 import { requireLedger } from "@/lib/session";
-import { loadGoals, loadHouse, monthLabel, monthlyIncome } from "@/lib/savings";
+import { loadGoalHistory, loadGoals, loadHouse, monthLabel, monthlyIncome } from "@/lib/savings";
 import { daysBetween } from "@/lib/dates";
 import { formatFt, formatNumber } from "@/lib/format";
 import { ArchiveGoalForm, GoalEditForm } from "../../Forms";
 import { HouseCosts, HouseSettings, LoanCalculator } from "./House";
+import { GoalHistory } from "./GoalHistory";
 
 export const metadata: Metadata = { title: "Cél · Garas" };
 
@@ -19,9 +20,11 @@ export default async function GoalPage({ params }: { params: Promise<{ id: strin
   const goal = goals.find((g) => g.id === id);
   if (!goal) notFound();
   const isHouse = goal.kind === "house";
-  const [house, income] = isHouse
-    ? await Promise.all([loadHouse(ledger.ledger_id, id), monthlyIncome(ledger.ledger_id, ledger.month_start_day)])
-    : [null, 0];
+  const [house, income, history] = await Promise.all([
+    isHouse ? loadHouse(ledger.ledger_id, id) : null,
+    isHouse ? monthlyIncome(ledger.ledger_id, ledger.month_start_day) : 0,
+    loadGoalHistory(ledger.ledger_id, id),
+  ]);
   const pctLabel = `${Math.round(goal.pct * 100)}%`;
   const filled = Math.floor(goal.pct * BRICK_COUNT);
   const monthsDiff =
@@ -90,6 +93,8 @@ export default async function GoalPage({ params }: { params: Promise<{ id: strin
             </span>
           </div>
         </section>
+
+        <GoalHistory goalId={goal.id} events={history} />
 
         {isHouse && house && (
           <>

@@ -208,3 +208,68 @@ export async function monthlyIncome(ledgerId: string, startDay: number) {
   const { data } = await supabase.rpc("recurring_occurrences", { p_ledger_id: ledgerId, p_from: p.start, p_to: p.end });
   return (data ?? []).filter((o) => o.kind === "income").reduce((s, o) => s + o.amount, 0);
 }
+
+export type GoalEvent = {
+  id: string;
+  kind: "saving" | "withdrawal" | "reallocation";
+  date: string;
+  /** a célon mekkora változás (+ befizetés, − kivét) */
+  delta: number;
+  title: string;
+  meta: string;
+  /** szerkeszthető-e a rögzítő képernyőn (sima félretétel) */
+  editable: boolean;
+};
+
+/** Egy cél teljes története: félretételek, kivételek, átcsoportosítások – a legújabb elöl. */
+export async function loadGoalHistory(ledgerId: string, goalId: string) {
+  const supabase = await createClient();
+  const { data, error } = await supabase
+    .from("transactions")
+    .select(
+      "id, kind, amount, principal, occurred_on, created_at, account_id, goal_id, to_goal_id, note, asset:savings_assets(name), account:accounts(name), goal:goals!transactions_goal_id_fkey(name), to_goal:goals!transactions_to_goal_id_fkey(name)",
+    )
+    .eq("ledger_id", ledgerId)
+    .in("kind", ["saving", "withdrawal", "reallocation"])
+    .or(`goal_id.eq.${goalId},to_goal_id.eq.${goalId}`)
+    .order("occurred_on", { ascending: false })
+    .order("created_at", { ascending: false });
+  if (error) throw new Error(error.message);
+  return (data ?? []).map((t): GoalEvent => {
+    if (t.kind === "saving") {
+      const opening = !t.account_id;
+      return {
+        id: t.id,
+        kind: "saving",
+        date: t.occurred_on,
+        delta: t.amount,
+        title: opening ? `Kezdő egyenleg · ${t.asset?.name ?? "?"}` : `Félretétel → ${t.asset?.name ?? "?"}`,
+        meta: opening ? "induláskor felvéve" : `${t.account?.name ?? "számláról"}${t.note ? ` · ${t.note}` : ""}`,
+        editable: !opening,
+      };
+    }
+    if (t.kind === "withdrawal") {
+      const principal = t.principal ?? t.amount;
+      const gain = t.amount - principal;
+      return {
+        id: t.id,
+        kind: "withdrawal",
+        date: t.occurred_on,
+        delta: -principal,
+        title: `Kivétel ← ${t.asset?.name ?? "?"}`,
+        meta: `${t.account?.name ?? ""}${gain > 0 ? ` · hozam +${gain.toLocaleString("hu-HU")} Ft` : ""}`,
+        editable: false,
+      };
+    }
+    const incoming = t.to_goal_id === goalId;
+    return {
+      id: t.id,
+      kind: "reallocation",
+      date: t.occurred_on,
+      delta: incoming ? t.amount : -t.amount,
+      title: "Átcsoportosítás",
+      meta: incoming ? `${t.goal?.name ?? "Általános"} → ide` : `innen → ${t.to_goal?.name ?? "Általános"}`,
+      editable: false,
+    };
+  });
+}

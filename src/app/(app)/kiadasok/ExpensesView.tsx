@@ -35,6 +35,7 @@ export function ExpensesView({
   nextStart,
   isCurrent,
   items,
+  kind,
 }: {
   today: string;
   period: { start: string };
@@ -43,7 +44,17 @@ export function ExpensesView({
   nextStart: string | null;
   isCurrent: boolean;
   items: ExpenseItem[];
+  kind: "expense" | "income";
 }) {
+  const inc = kind === "income";
+  // a hivatkozások megtartják, hogy kiadást vagy bevételt nézünk
+  const q = (ho?: string) => {
+    const p = new URLSearchParams();
+    if (inc) p.set("tipus", "bevetel");
+    if (ho) p.set("ho", ho);
+    const s = p.toString();
+    return `/kiadasok${s ? `?${s}` : ""}`;
+  };
   const [noFixed, setNoFixed] = useState(false);
   const [drill, setDrill] = useState<string | null>(null);
 
@@ -64,7 +75,7 @@ export function ExpensesView({
   const total = groups.reduce((s, g) => s + g.amount, 0);
   const largest = groups[0]?.amount ?? 1;
 
-  const back = isCurrent ? "/kiadasok" : `/kiadasok?ho=${period.start}`;
+  const back = q(isCurrent ? undefined : period.start);
   const days = new Map<string, ExpenseItem[]>();
   for (const i of inDrill) days.set(i.date, [...(days.get(i.date) ?? []), i]);
 
@@ -77,10 +88,29 @@ export function ExpensesView({
 
   return (
     <main className="flex flex-col gap-3.5 px-4 pt-1 pb-[110px]">
+      <nav aria-label="Kiadás vagy bevétel" className="grid grid-cols-2 gap-0.5 rounded-full bg-card p-[3px]">
+        {[
+          { label: "Kiadás", on: !inc, href: `/kiadasok${isCurrent ? "" : `?ho=${period.start}`}` },
+          { label: "Bevétel", on: inc, href: `/kiadasok?tipus=bevetel${isCurrent ? "" : `&ho=${period.start}`}` },
+        ].map((t) => (
+          <Link
+            key={t.label}
+            href={t.href}
+            replace
+            scroll={false}
+            aria-current={t.on ? "page" : undefined}
+            className={`flex h-9 items-center justify-center rounded-full text-[13px] font-extrabold ${
+              t.on ? "bg-ink text-bg" : "text-muted"
+            }`}
+          >
+            {t.label}
+          </Link>
+        ))}
+      </nav>
       <div className="flex items-center justify-between gap-2">
         <div className="flex items-center rounded-full bg-card p-1">
           <Link
-            href={`/kiadasok?ho=${prevStart}`}
+            href={q(prevStart)}
             aria-label="Előző hónap"
             className="flex size-9 items-center justify-center rounded-full"
           >
@@ -91,7 +121,7 @@ export function ExpensesView({
           </span>
           {nextStart ? (
             <Link
-              href={nextStart > today ? "/kiadasok" : `/kiadasok?ho=${nextStart}`}
+              href={q(nextStart > today ? undefined : nextStart)}
               aria-label="Következő hónap"
               className="flex size-9 items-center justify-center rounded-full"
             >
@@ -121,8 +151,8 @@ export function ExpensesView({
       {visible.length === 0 ? (
         <section className="rounded-[28px] border border-card-border bg-card p-5 text-sm text-muted">
           {items.length === 0
-            ? "Ebben a hónapban még nincs kiadás. A + gombbal rögzíthetsz."
-            : "Ebben a hónapban csak rendszeres kiadás volt."}
+            ? `Ebben a hónapban még nincs ${inc ? "bevétel" : "kiadás"}. A + gombbal rögzíthetsz.`
+            : `Ebben a hónapban csak rendszeres ${inc ? "bevétel" : "kiadás"} volt.`}
         </section>
       ) : (
         <>
@@ -145,7 +175,7 @@ export function ExpensesView({
             <Donut
               groups={groups}
               total={total}
-              centerLabel={drilled ? drillName : noFixed ? "Változó kiadás" : "Összes kiadás"}
+              centerLabel={drilled ? drillName : noFixed ? (inc ? "Egyedi bevétel" : "Változó kiadás") : inc ? "Összes bevétel" : "Összes kiadás"}
               onPick={drilled ? undefined : (key) => setDrill(key)}
             />
 
@@ -225,7 +255,10 @@ export function ExpensesView({
                           </span>
                         </span>
                         <span className="flex flex-col items-end gap-[3px]">
-                          <span className="text-sm font-extrabold whitespace-nowrap">−{formatNumber(i.amount)}</span>
+                          <span className={`text-sm font-extrabold whitespace-nowrap ${inc ? "text-olive" : ""}`}>
+                            {inc ? "+" : "−"}
+                            {formatNumber(i.amount)}
+                          </span>
                           {i.recurring && (
                             <span className="rounded-full bg-hero px-[7px] py-0.5 text-[10px] font-extrabold text-neon">
                               rendszeres

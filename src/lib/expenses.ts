@@ -2,7 +2,7 @@ import "server-only";
 import { createClient } from "@/lib/supabase/server";
 import { parseIso, periodFor, previousPeriodStart, toIso, todayIso } from "@/lib/dates";
 
-// A Kiadások oldal adatai egy pénzügyi hónapra.
+// A Kiadások oldal adatai egy pénzügyi hónapra (kiadások vagy bevételek).
 
 export type ExpenseItem = {
   key: string;
@@ -19,7 +19,12 @@ export type ExpenseItem = {
   recurring: boolean;
 };
 
-export async function loadExpenses(ledgerId: string, startDay: number, requestedStart?: string) {
+export async function loadExpenses(
+  ledgerId: string,
+  startDay: number,
+  requestedStart?: string,
+  kind: "expense" | "income" = "expense",
+) {
   const supabase = await createClient();
   const today = todayIso();
   const current = periodFor(today, startDay);
@@ -37,7 +42,7 @@ export async function loadExpenses(ledgerId: string, startDay: number, requested
       .from("transactions")
       .select("id, amount, category_id, occurred_on, note, created_at")
       .eq("ledger_id", ledgerId)
-      .eq("kind", "expense")
+      .eq("kind", kind)
       .gte("occurred_on", period.start)
       .lte("occurred_on", period.end)
       .order("occurred_on", { ascending: false })
@@ -71,7 +76,7 @@ export async function loadExpenses(ledgerId: string, startDay: number, requested
     });
   }
   for (const o of recRes.data ?? []) {
-    if (o.kind !== "expense") continue;
+    if (o.kind !== kind) continue;
     const d = describe(o.category_id);
     items.push({
       key: `r-${o.recurring_id}-${o.occurs_on}`,
