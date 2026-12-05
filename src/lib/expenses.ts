@@ -56,10 +56,32 @@ export async function loadExpenses(
   if (err) throw new Error(err.message);
 
   const cats = new Map((catRes.data ?? []).map((c) => [c.id, c]));
-  // Rögzített szín a főkategória sorrendje szerint (nem a nagyság szerint), így szűréskor sem vált
+  // Szín: a ténylegesen használt főkategóriák kapnak színt, a használat gyakorisága szerint
+  // (minden hónapra közös, így egy kategória színe nem vált hónapról hónapra vagy szűréskor).
+  const [usedTx, usedRec] = await Promise.all([
+    supabase
+      .from("transactions")
+      .select("category_id")
+      .eq("ledger_id", ledgerId)
+      .eq("kind", kind)
+      .not("category_id", "is", null)
+      .order("occurred_on", { ascending: false })
+      .limit(3000),
+    supabase.from("recurring_items").select("category_id").eq("ledger_id", ledgerId).eq("kind", kind),
+  ]);
+  const usage = new Map<string, number>();
+  for (const r of [...(usedTx.data ?? []), ...(usedRec.data ?? [])]) {
+    const c = r.category_id ? cats.get(r.category_id) : undefined;
+    if (!c) continue;
+    const top = c.parent_id ?? c.id;
+    usage.set(top, (usage.get(top) ?? 0) + 1);
+  }
   const topOrder = (catRes.data ?? [])
-    .filter((c) => !c.parent_id && c.kind === kind)
-    .sort((a, b) => a.position - b.position || a.created_at.localeCompare(b.created_at))
+    .filter((c) => !c.parent_id && c.kind === kind && usage.has(c.id))
+    .sort(
+      (a, b) =>
+        usage.get(b.id)! - usage.get(a.id)! || a.position - b.position || a.created_at.localeCompare(b.created_at),
+    )
     .map((c) => c.id);
   const colorIdx = (topId: string | null) => {
     const i = topId ? topOrder.indexOf(topId) : -1;
